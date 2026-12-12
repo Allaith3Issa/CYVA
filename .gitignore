@@ -22,6 +22,16 @@ lib-cov
 coverage
 *.lcov
 
+# Backend runtime files and test output
+/server/uploads/
+/server/test-results/
+/server/**/*.db
+/server/**/*.db-*
+/server/**/*.sqlite
+/server/**/*.sqlite-*
+/server/**/*.sqlite3
+/server/**/*.sqlite3-*
+
 # nyc test coverage
 .nyc_output
 

@@ -57,7 +57,7 @@ Every endpoint milestone includes working authorization, validation, error behav
 
 #### B01 — Backend Scaffold Setup
 
-**Status** Pending
+**Status** Verified — Owner Confirmed
 
 **Objective** Start a strict, locally runnable backend with consistent errors.
 
@@ -78,7 +78,7 @@ Every endpoint milestone includes working authorization, validation, error behav
 
 **Acceptance criteria**
 
-- [ ] Health succeeds and the documentation loads. Invalid configuration and request errors are handled consistently.
+- [x] Health succeeds and the documentation loads. Invalid configuration and request errors are handled consistently.
 
 **Local verification** Start the backend on port 3001. Call GET /api/health and inspect Swagger. Run the configured typecheck, lint, and build.
 
@@ -1379,7 +1379,7 @@ Every implementation task starts pending. Tasks are listed in execution order.
 
 | Stage | Pending tasks |
 |---|---|
-| Backend | B01 → B02 → B03 → B04.1 → B05 → B07 → B06 → B08 → B04.2A → B09 → B10 → B11 → B12 → B13 → B04.2B → B14 → B15 → B16 → B17 |
+| Backend | B02 → B03 → B04.1 → B05 → B07 → B06 → B08 → B04.2A → B09 → B10 → B11 → B12 → B13 → B04.2B → B14 → B15 → B16 → B17 |
 | Frontend | F01 → F02 → F03 → F04 → F05 → F06 → F07 → F08 → F09 → F10 → F11 → F12 → F13 → F14 → F15 → F16 → F17 → F18 → F19 |
 | Integration | I01 |
 | Delivery | D01 |

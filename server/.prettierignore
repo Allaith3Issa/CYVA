@@ -1,0 +1,12 @@
+node_modules/
+dist/
+uploads/
+coverage/
+test-results/
+package-lock.json
+*.tsbuildinfo
+*.db*
+*.sqlite*
+.env
+.env.*
+!.env.example
