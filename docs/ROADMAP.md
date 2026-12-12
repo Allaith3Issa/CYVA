@@ -86,7 +86,7 @@ Every endpoint milestone includes working authorization, validation, error behav
 
 #### B02 — Prisma Setup and Database Schema
 
-**Status** Pending
+**Status** Verified — Owner Confirmed
 
 **Objective** Represent the approved database without changing its design.
 
@@ -105,7 +105,13 @@ Every endpoint milestone includes working authorization, validation, error behav
 
 **Acceptance criteria**
 
-- [ ] Eight models, 75 scalar fields, three enums, eight foreign keys, ten unique constraints, and eleven additional indexes match the ERD.
+- [x] Database schema matches the approved ERD with 8 models, 75 persisted scalar fields, 3 enums, 8 foreign-key relations, 10 unique constraints, and 11 additional indexes.
+- [x] Verified Prisma CLI, Prisma Client, and Prisma SQLite Adapter at 7.10.1, better-sqlite3 at 12.11.1, TypeScript at 5.9.3, Node.js at 26.5.0, and npm at 11.17.0.
+- [x] Prisma schema validation and Prisma Client generation passed.
+- [x] The native SQLite in-memory test returned `{ ok: 1 }`.
+- [x] TypeScript typecheck, ESLint, Prettier format check, production build, and compiled server startup passed.
+- [x] The health endpoint returned HTTP 200 and `{"status":"ok"}`. Swagger UI and endpoint execution passed.
+- [x] Verification finished without creating a persistent SQLite database or executing migrations or seeds.
 
 **Local verification** Validate the schema and generate the client with the selected Prisma CLI. Compare model, field, relation, and index counts to the ERD.
 
@@ -1379,10 +1385,12 @@ Every implementation task starts pending. Tasks are listed in execution order.
 
 | Stage | Pending tasks |
 |---|---|
-| Backend | B02 → B03 → B04.1 → B05 → B07 → B06 → B08 → B04.2A → B09 → B10 → B11 → B12 → B13 → B04.2B → B14 → B15 → B16 → B17 |
+| Backend | B03 → B04.1 → B05 → B07 → B06 → B08 → B04.2A → B09 → B10 → B11 → B12 → B13 → B04.2B → B14 → B15 → B16 → B17 |
 | Frontend | F01 → F02 → F03 → F04 → F05 → F06 → F07 → F08 → F09 → F10 → F11 → F12 → F13 → F14 → F15 → F16 → F17 → F18 → F19 |
 | Integration | I01 |
 | Delivery | D01 |
+
+B01 and B02 are owner-verified. **B03 — Database Migration and Constraints** is the next pending task.
 
 ## 15. Risks and Implementation Considerations
 

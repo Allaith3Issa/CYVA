@@ -1,0 +1,171 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum Gender {
+  MEN
+  WOMEN
+  UNISEX
+}
+
+enum OrderStatus {
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  fullName     String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  cart   Cart?
+  orders Order[]
+
+  @@index([role, createdAt])
+}
+
+model Category {
+  id              Int      @id @default(autoincrement())
+  name            String   @unique
+  slug            String   @unique
+  description     String?
+  imageStorageKey String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id               Int      @id @default(autoincrement())
+  categoryId       Int
+  sku              String   @unique
+  name             String
+  description      String
+  price            Int
+  discountedPrice  Int?
+  stock            Int      @default(0)
+  gender           Gender   @default(UNISEX)
+  brand            String?
+  material         String?
+  color            String?
+  style            String?
+  careInstructions String?
+  isActive         Boolean  @default(true)
+  isFeatured       Boolean  @default(false)
+  version          Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  category   Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  images     ProductImage[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([categoryId, isActive, createdAt])
+  @@index([isActive, createdAt])
+  @@index([isActive, isFeatured, createdAt])
+  @@index([isActive, stock])
+}
+
+model ProductImage {
+  id         Int      @id @default(autoincrement())
+  productId  Int
+  storageKey String   @unique
+  sortOrder  Int
+  altText    String?
+  width      Int
+  height     Int
+  sizeBytes  Int
+  createdAt  DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([productId, sortOrder])
+}
+
+model Cart {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  items CartItem[]
+}
+
+model CartItem {
+  id                      Int      @id @default(autoincrement())
+  cartId                  Int
+  productId               Int
+  quantity                Int
+  lastSeenPrice           Int
+  lastSeenDiscountedPrice Int?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([cartId, productId])
+  @@index([productId])
+}
+
+model Order {
+  id                  Int         @id @default(autoincrement())
+  userId              Int
+  status              OrderStatus @default(CONFIRMED)
+  subtotal            Int
+  discountTotal       Int
+  total               Int
+  checkoutKey         String
+  checkoutFingerprint String
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  completedAt         DateTime?
+  cancelledAt         DateTime?
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  items OrderItem[]
+
+  @@unique([userId, checkoutKey])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id                Int    @id @default(autoincrement())
+  orderId           Int
+  productId         Int
+  productName       String
+  imageStorageKey   String
+  quantity          Int
+  originalUnitPrice Int
+  finalUnitPrice    Int
+  lineTotal         Int
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([orderId, productId])
+  @@index([productId])
+  @@index([imageStorageKey])
+}

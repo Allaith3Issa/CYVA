@@ -1,20 +1,8 @@
-import dotenv from 'dotenv';
-import { z } from 'zod';
 import { app } from './app.js';
+import { readServerEnvironment } from './config/env.js';
+import { disconnectPrisma } from './prisma.js';
 
-const environmentSchema = z.object({
-  PORT: z
-    .string()
-    .regex(/^\d{1,5}$/)
-    .transform(Number)
-    .pipe(z.number().int().min(1).max(65535))
-    .default(3001),
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-});
-
-dotenv.config({ quiet: true });
-
-const environment = environmentSchema.safeParse(process.env);
+const environment = readServerEnvironment();
 
 if (!environment.success) {
   const invalidVariables = environment.error.issues.map((issue) => issue.path.join('.'));
@@ -26,7 +14,7 @@ if (!environment.success) {
   process.exitCode = 1;
 } else {
   const { PORT, NODE_ENV } = environment.data;
-  app.listen(PORT, (error?: Error) => {
+  const server = app.listen(PORT, (error?: Error) => {
     if (error) {
       console.error(`CYVA API could not listen on port ${PORT}.`);
       process.exitCode = 1;
@@ -34,5 +22,20 @@ if (!environment.success) {
     }
 
     console.log(`CYVA API listening at http://localhost:${PORT} (${NODE_ENV}).`);
+
+    function stopServer(): void {
+      server.close();
+    }
+
+    process.once('SIGINT', stopServer);
+    process.once('SIGTERM', stopServer);
+    server.once('close', () => {
+      process.off('SIGINT', stopServer);
+      process.off('SIGTERM', stopServer);
+      void disconnectPrisma().catch(() => {
+        console.error('CYVA API could not disconnect Prisma cleanly.');
+        process.exitCode = 1;
+      });
+    });
   });
 }
