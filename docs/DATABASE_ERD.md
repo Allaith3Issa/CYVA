@@ -105,13 +105,13 @@ Types use Prisma names. **No** in the Nullable column denotes a required field. 
 **Business rules**
 
 - Normalize email using trim and lowercase before storage.
-- Use bcrypt for password hashing.
+- Use bcrypt with 10 salt rounds and enforce its 72-byte password input limit.
 - Never store plaintext passwords or password confirmation.
 - Never expose passwordHash through API responses.
 - Public registration creates CUSTOMER accounts only.
 - ADMIN accounts are created through essential seeding.
 - Do not store JWT access tokens in the database.
-- JWT access token lifetime is 24 hours.
+- HS256 JWT access tokens expire after 24 hours. The application uses the approved [HttpOnly cookie settings](REQUIREMENTS.md#4-authentication).
 - No refresh tokens or session table.
 - No user deletion or account administration features in the current MVP.
 
@@ -204,21 +204,10 @@ Effective price is:
 
 ### SKU Strategy
 
-- Automatically generate a SKU when the administrator does not provide one.
-- Allow a custom SKU during product creation.
-- Normalize SKU values using trim and uppercase.
-- Enforce uniqueness at the database level.
-- SKU values remain stable after creation.
-- SKU values must be independent of product category.
-- Do not intentionally reuse previously assigned SKUs.
-- Generation must be concurrency-safe.
-- Avoid `MAX(id) + 1`, which can produce the same candidate in concurrent transactions.
-
-**Example SKU format**
-
-`CYVA-PRD-000001`
-
-The exact generation algorithm will be finalized during implementation.
+- Accept an optional custom SKU at creation. Trim and uppercase it and reject the reserved `CYVA-PRD-` prefix after normalization.
+- Generate automatic SKUs from the database-assigned numeric product ID. For example, ID 24 produces `CYVA-PRD-000024`.
+- If a placeholder is necessary for the required SKU field, use a unique temporary value and replace it with the final ID-based SKU in the same creation transaction before commit.
+- Enforce database uniqueness and keep the final SKU immutable and independent of category. Avoid intentionally reusing prior SKUs. Use the assigned ID without `MAX(id) + 1` or a separate sequence table.
 
 ### Product Version
 
@@ -681,7 +670,7 @@ The client generates a unique key for each logical checkout attempt.
 
 Retries of the same logical attempt reuse the same key and reviewed request.
 
-The fingerprint must be based on a canonical representation of the reviewed checkout request.
+Compute a SHA-256 fingerprint of the canonical reviewed request, including product IDs, quantities, original prices, and optional discounted prices.
 
 Identical requests with the same customer and key return the existing order.
 
@@ -949,7 +938,7 @@ Separate essential data from demonstration data.
 - ADMIN_EMAIL
 - ADMIN_PASSWORD
 
-Hash passwords using bcrypt.
+Hash passwords using bcrypt with 10 salt rounds and enforce the 72-byte input limit.
 
 Do not hardcode real credentials.
 
@@ -1151,12 +1140,12 @@ The owner will run these tests locally against disposable development data and i
 
 ### Backend-first development
 
-The [development workflow](REQUIREMENTS.md#13-development-workflow) uses backend-first, code-first API development. The future roadmap defines endpoint groups and implementation milestones. During backend implementation, define exact routes, request and response payloads, validation, authorization, and error responses. Document implemented endpoints in Swagger/OpenAPI and keep the documentation synchronized. Complete and verify the backend before building the frontend against it.
+The [development workflow](REQUIREMENTS.md#13-development-workflow) uses backend-first, code-first API development. The roadmap defines endpoint groups and implementation milestones. During backend implementation, define exact routes, request and response payloads, validation, authorization, and error responses. Document implemented endpoints in Swagger/OpenAPI and keep the documentation synchronized. Complete and verify the backend before building the frontend against it.
 
 ### Deferred implementation decisions
 
 - Select the exact Prisma version and SQLite adapter. Verify enum mappings, database location, foreign key enforcement, migrations that preserve custom CHECKs and collations, and Prisma's transaction behavior with that combination.
 - Verify WAL, the five-second busy timeout, transaction isolation, transient error classification, and bounded retry options against the chosen driver. PostgreSQL concurrency behavior would require separate review.
-- Finalize concurrency-safe SKU generation and collision handling, and define the checkout fingerprint's canonical representation.
-- During backend implementation, define API routes and payloads for price acknowledgement, current totals on checkout conflict, expected product versions and conflict responses, and administrator login.
+- Define the exact canonical representation for the approved SHA-256 checkout fingerprint.
+- During backend implementation, define remaining API routes and payloads, including price acknowledgement, current totals on checkout conflict, and expected product versions and conflict responses. Administrator login uses `POST /api/auth/admin/login`.
 - Validate the planned image processing targets, filesystem failure recovery, authorization checks, demo seed assets and isolation, and the local test plan during implementation. Groq model selection remains outside this database design.

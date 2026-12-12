@@ -109,15 +109,17 @@ Only CUSTOMER and ADMIN are persisted roles. Guest represents an unauthenticated
 
 **Requirements**
 
-- Hash passwords using bcrypt.
-- Use JWT access tokens with a 24-hour expiration.
-- No refresh tokens.
-- Public registration creates CUSTOMER accounts only.
+- Hash passwords with bcrypt using 10 salt rounds. Enforce bcrypt's 72-byte password input limit.
+- Sign JWT access tokens with HS256 and a strong environment-provided secret. Tokens expire after 24 hours.
+- Set `cyva_access_token` as a host-only HttpOnly cookie with path `/api` and SameSite Strict. Set Secure when HTTPS is enabled. Keep JWTs out of response bodies, localStorage, and sessionStorage.
+- Use access tokens without refresh tokens or a session database.
+- Public registration creates CUSTOMER accounts only and authenticates them automatically on success.
 - Create the admin account through the essential Prisma seed.
-- Separate customer and admin login interfaces.
+- Use separate customer and administrator login interfaces and endpoints. Administrator login uses `POST /api/auth/admin/login`.
 - Reuse the same underlying authentication system.
 - Implement logout.
-- Enforce authentication and authorization on the backend.
+- Enforce authentication, current database roles, and authorization on the backend. Validate Origin or Referer on state-changing requests.
+- Limit customer login to 10 failed attempts per 15 minutes, administrator login to 5 failed attempts per 15 minutes, and registration to 5 requests per hour.
 - Never expose password hashes.
 
 ## 5. Product Catalog
@@ -151,7 +153,7 @@ Only CUSTOMER and ADMIN are persisted roles. Guest represents an unauthenticated
 
 **Requirements**
 
-- Generate a SKU automatically unless an administrator supplies a custom SKU during creation. Normalize it by trimming and uppercasing, enforce uniqueness, and keep it stable after creation.
+- Accept an optional custom SKU on creation. Trim and uppercase it, enforce uniqueness, and reserve the `CYVA-PRD-` prefix for automatic SKUs. Generate automatic SKUs from the database-assigned product ID, such as `CYVA-PRD-000024`. All final SKUs are immutable. See the [ERD SKU strategy](DATABASE_ERD.md#sku-strategy).
 - Store monetary amounts as integers in new Syrian pounds. Accept original prices from 1 to 10,000,000 SYP and validate line and order totals against the signed 32-bit integer maximum of 2,147,483,647 before persistence.
 - Discounted prices must be positive and lower than the original price.
 - Accept administrator-entered stock from 0 to 100,000 units. The database stock limit is 2,147,483,647 units to allow cancellation to restore quantities above the administrative input limit.
@@ -239,9 +241,9 @@ Implement a simple simulated payment process.
 - Validate the cart, current prices, product availability, and stock.
 - If prices change after the customer reviews the order summary, reject checkout without modifying the database and return the updated prices and totals to the frontend.
 - Notify the customer of the price change and display the updated order summary. Require the customer to click Pay Now again to explicitly accept the updated total.
-- Do not automatically retry checkout.
+- A price conflict requires explicit review and a new checkout key. For an uncertain response, recover only the same logical attempt with the original key and reviewed request.
 - Prevent checkout with an empty cart.
-- Make checkout idempotent per customer by recording a checkout key and a fingerprint of the reviewed request on the order. The same key and request return the existing order. The same key with a different request returns a conflict. An explicitly confirmed changed purchase uses a new key.
+- Make checkout idempotent per customer by recording a client-generated checkout key and a SHA-256 fingerprint of the canonical reviewed request on the order. The same key and request return the existing order. The same key with a different request returns a conflict. An explicitly confirmed changed purchase uses a new key.
 
 Successful checkout must perform all four steps atomically.
 
@@ -471,12 +473,15 @@ Use backend-first, code-first API development in this order.
 3. Database design.
 4. Project roadmap.
 5. `AGENTS.md`.
-6. Initial `README.md`.
-7. Backend implementation and testing.
-8. Frontend implementation using the real backend.
-9. Integration and system testing.
-10. Final documentation and university discussion preparation.
+6. Backend implementation and owner verification through B17.
+7. Frontend implementation using the real backend, starting with F01 after B17 is verified.
+8. Integration and system testing.
+9. D01 delivery, including the deferred Task 06 README and university discussion preparation.
 
-The future `ROADMAP.md` defines endpoint groups and implementation milestones. During backend implementation, define exact routes, request and response payloads, validation rules, authorization rules, and error responses. Document implemented endpoints in Swagger/OpenAPI and keep the documentation synchronized as code changes.
+The [roadmap](ROADMAP.md) defines endpoint groups and implementation milestones. During backend implementation, define exact routes, request and response payloads, validation rules, authorization rules, and error responses. Document implemented endpoints in Swagger/OpenAPI and keep the documentation synchronized as code changes.
 
-Complete and verify the backend before starting frontend implementation against the real backend. A standalone API contract, frontend mock datasets, mock API servers, and parallel frontend and backend development are outside the required workflow.
+B01 and F01 extend the existing Express and React scaffolds. Both remain pending until their acceptance criteria pass owner verification. Review existing dependencies and configuration before installing packages and preserve backend TypeScript 5.9.3.
+
+Use the same-origin development architecture with Express on port 3001, Helmet, and Vite proxies for `/api` and `/uploads`. Use relative API and image URLs. CORS middleware is outside the approved architecture.
+
+Use code-first Swagger/OpenAPI and the real backend. A standalone API contract, a mock API development phase, and parallel implementation are outside scope. Isolated automated test fixtures and mocked external-provider responses are permitted. Prepare the final README at D01 from the completed implementation. Task 06 does not block B01.

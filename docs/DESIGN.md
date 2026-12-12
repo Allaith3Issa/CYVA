@@ -502,7 +502,7 @@ Do not include shipping addresses, phone numbers, card fields, or real payment p
 - Validate stock and current prices on the backend.
 - Create the order and its order items, decrement stock, increment affected product versions, and clear the cart in one database transaction. A failure leaves orders, inventory, and cart unchanged.
 - If prices change after review, reject checkout without database changes and return the updated prices and totals. Notify the customer, update the summary, and require another explicit Pay Now action.
-- Never automatically retry a purchase.
+- A price conflict requires explicit review and a new checkout key. If the response is uncertain, recover the original attempt with the same client-generated key and reviewed request. The server verifies its canonical SHA-256 fingerprint.
 - If stock becomes invalid, direct the customer back to the cart.
 - Use a checkout key per logical attempt. An identical request using the same key returns the existing order if it succeeded. Reusing the key with a different reviewed request returns a conflict. An explicitly confirmed changed purchase uses a new key.
 - Hide the AI widget temporarily without losing its conversation state.
@@ -622,7 +622,7 @@ Administrator accounts are seeded and cannot be registered publicly.
 
 Use JWT authentication with a 24-hour access token and bcrypt password hashing. Public registration creates CUSTOMER accounts only. Seed ADMIN accounts using Prisma Seed. The shared authentication system has no refresh tokens.
 
-Decide whether administrator login uses a dedicated endpoint during backend implementation.
+Use `POST /api/auth/admin/login` for the administrator form. The customer form uses the separate customer login endpoint. The browser manages the HttpOnly cookie. Follow the [authentication requirements](REQUIREMENTS.md#4-authentication).
 
 ### 7.3 Dashboard and Analytics
 
@@ -804,7 +804,7 @@ Use one shared product form modal for creation and editing.
 **Product fields**
 
 - Name.
-- Stable, unique SKU. Allow an optional custom SKU on creation and generate one when omitted. Show the assigned SKU as read-only after creation.
+- Stable, unique SKU. Allow an optional custom SKU on creation and reserve `CYVA-PRD-` for SKUs generated from the database-assigned product ID. Show the assigned SKU as read-only after creation. See the [ERD SKU strategy](DATABASE_ERD.md#sku-strategy).
 - Description.
 - Numeric category ID.
 - Original price.
@@ -1327,7 +1327,7 @@ client/
 - TypeScript interfaces for component props.
 - Kebab-case CSS class names.
 - Native Fetch with async/await.
-- Vite development proxy for `/api` requests.
+- Vite development proxies for `/api` and `/uploads` on the same origin. Use relative API and image URLs. Express runs on port 3001 with Helmet. CORS middleware is outside this architecture.
 - Simple, readable code.
 - No unnecessary classes, dependency injection, repository patterns, or excessive abstraction.
 
@@ -1393,12 +1393,12 @@ Open order details from the dashboard or customer directory. For a confirmed ord
 | Frontend stack | Reconciled. Requirements and design both include Motion (Framer Motion) for animations, Lucide React for icons, and Recharts for administrative analytics. |
 | Catalog and order data | The database design defines the SKU, numeric limits, category metadata, optional product care instructions, immutable order snapshots, and historical image retention. |
 | Product deletion and edits | Both documents require version checks for administrator mutations and restrict deletion when carts or order items reference the product. |
-| Development workflow | Endpoint groups and milestones belong in the future roadmap. Implement, document, and verify the backend first. Define API routes, payloads, validation, authorization, and error responses during backend implementation. The frontend consumes the real backend with Swagger/OpenAPI as the synchronized reference. |
+| Development workflow | The roadmap defines endpoint groups and milestones. Implement, document, and verify the backend first. Define API routes, payloads, validation, authorization, and error responses during backend implementation. The frontend consumes the real backend with Swagger/OpenAPI as the synchronized reference. |
 | Reference repository | The bootcamp reference supplies the client/server layout and development proxy pattern. CYVA uses its own approved stack and applies its Redux exclusion. |
 
 ### Decisions deferred to subsequent tasks
 
-- Finalize implementation details from the database design, including the Prisma and SQLite setup, SKU generation, and checkout fingerprint format.
-- During backend implementation, define API behavior for administrator login, checkout price acknowledgement and updated totals, and product version conflicts.
+- Finalize Prisma and SQLite configuration and the exact canonical serialization used for the approved SHA-256 fingerprint.
+- During backend implementation, define the remaining response shapes for checkout price acknowledgement, updated totals, and product version conflicts.
 - Select the Groq model and validate the approved initial limits during implementation.
 - Use the actual CYVA logo, photography, contact details, and social links when supplied.

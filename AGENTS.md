@@ -17,7 +17,7 @@ Both independent npm packages were scaffolded by the owner and are present in Gi
 | Server | Express 5.3.0, TypeScript 5.9.3, tsx 4.23.15, ESLint 10.17.0, typescript-eslint 8.75.0, Prettier 3.10.2, and eslint-config-prettier 10.2.0. Strict TypeScript is enabled. | B01 extends the scaffold. Review the existing TypeScript, ESLint, Prettier, and npm scripts. The current test script is a placeholder. |
 | Client | React and React DOM 19.3.1, Vite 8.4.2, TypeScript 6.0.3, ESLint 10.17.0, and typescript-eslint 8.75.0. Vite and ESLint configs and development, build, lint, and preview scripts already exist. | F01 extends the scaffold after B17. Review strict TypeScript for the app and tooling, lint and build configuration, and the missing Vite proxies. |
 
-The roadmap describes B01 and F01 as initialization. Reuse the existing packages and extend only what each milestone needs. Complete B01 first. Start F01 only after B17 passes and the owner confirms backend verification. The current README has a project introduction. Its future initial documentation milestone follows this file.
+Extend the existing packages during B01 and F01. Complete B01 first. Start F01 only after B17 passes and the owner confirms backend verification. Task 06 README work is deferred to D01 and does not block B01. At D01, document the completed implementation.
 
 ## Workflow for each task
 
@@ -101,17 +101,18 @@ Use the reference repository for structure, organization, simplicity, and naming
 - Use direct Prisma queries in controllers for simple CRUD. Use dedicated services for complex or reusable logic such as image processing, transactional checkout, order transitions, and the assistant. Centralize error handling, keep responses consistent, and parameterize any raw SQL. Never concatenate untrusted input into SQL.
 - Keep Swagger/OpenAPI current for every implemented endpoint. Run the server on port 3001 in the approved same-origin development architecture.
 - Preserve the eight ERD models, approved fields and constraints, and foreign keys. Store money as integers in new SYP. Validate quantity, prices, discounts, and integer limits. Preserve immutable historical snapshots and referenced images.
+- Follow the [ERD SKU strategy](docs/DATABASE_ERD.md#sku-strategy). Reserve `CYVA-PRD-` for immutable automatic SKUs derived from the database-assigned ID. Normalize optional custom SKUs and finalize any unique temporary placeholder inside the creation transaction.
 - Use transactions for sensitive multi-step writes and conditional updates for inventory. Apply the approved SQLite contention strategy. SQLite serializes writers, so design around conditional writes and approved retries without relying on PostgreSQL-style row locks.
 - Require the expected `Product.version` for administrator mutations of existing products, including full edit, quick stock, image changes, and permitted deletion. Return HTTP 409 for stale versions. Increment versions on successful updates, checkout stock decrements, and cancellation stock restorations. Keep the approved cart and order reference restrictions on deletion.
-- Adding to the cart leaves inventory unreserved. Keep unavailable cart items visible until the customer explicitly resolves them. Use the approved idempotency strategy, prevent overselling, preserve order history and cart references, and restore stock exactly once on cancellation. Keep database constraints intact.
+- Adding to the cart leaves inventory unreserved. Keep unavailable cart items visible until the customer explicitly resolves them. Use a client-generated checkout key and a SHA-256 fingerprint of the canonical reviewed request. Require explicit reconfirmation and a new key after a price conflict. Prevent overselling, preserve order history and cart references, and restore stock exactly once on cancellation. Keep database constraints intact.
 
 ## Authentication and security
 
 - Use HS256 JWT access tokens with a strong environment-provided secret and a 24-hour lifetime. Hash passwords with bcrypt at 10 salt rounds and validate bcrypt’s 72-byte input limit. Keep refresh tokens and a session database outside scope.
 - Set `cyva_access_token` as a host-only HttpOnly cookie on `/api` with SameSite Strict and Secure when HTTPS is used. Keep JWTs out of frontend JavaScript, API response bodies, localStorage, and sessionStorage.
-- Enforce backend authentication, current database roles, resource ownership, permissions, and authoritative prices. Validate Origin or Referer on state-changing requests. Keep customer and administrator login separate. Public registration creates CUSTOMER accounts only.
+- Enforce backend authentication, current database roles, resource ownership, permissions, and authoritative prices. Validate Origin or Referer on state-changing requests. Use separate customer and administrator login endpoints. Administrator login uses `POST /api/auth/admin/login`. Public registration creates CUSTOMER accounts only and authenticates them automatically.
 - Apply these owner-approved limits. Customer login allows 10 failed attempts per 15 minutes. Administrator login allows 5 failed attempts per 15 minutes. Registration allows 5 requests per hour.
-- Use Helmet with the approved same-origin setup and suitable Swagger and image-serving configuration. Owner approval is required to introduce CORS middleware. Keep passwords, hashes, tokens, and secrets out of responses and logs.
+- Use Helmet with the approved same-origin setup and suitable Swagger and image-serving configuration. Keep CORS middleware outside the approved architecture. Keep passwords, hashes, tokens, and secrets out of responses and logs.
 
 ## Frontend and UI
 

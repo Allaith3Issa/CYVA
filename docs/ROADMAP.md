@@ -11,10 +11,10 @@ Deliver a complete, verifiable customer and administrator experience. Keep tasks
 ## 3. Development Methodology
 
 1. Complete planning and documentation.
-2. Initialize the backend.
+2. Extend the existing backend scaffold.
 3. Implement the entire backend.
 4. Verify the backend and obtain the owner’s local sign-off at B17.
-5. Initialize the frontend.
+5. Extend the existing frontend scaffold after backend verification.
 6. Implement the frontend against the real backend.
 7. Verify the complete system.
 8. Finalize documentation and deliver the project.
@@ -43,11 +43,11 @@ Build the API code-first. Define exact routes, payloads, validation, authorizati
 |---|---|
 | Requirements, UI/UX design, database ERD | Approved project baseline |
 | Development roadmap | Ready for owner review |
-| AGENTS.md | Pending after roadmap review |
-| Initial README.md | Pending after AGENTS.md. The repository already contains a README, so this future milestone updates it with the initial development instructions. |
+| AGENTS.md | Present in the repository. |
+| Task 06 — README.md | Deferred to D01. Prepare the final README from the completed implementation. |
 | Backend, client, integration, and delivery | Pending |
 
-**Planning readiness** The owner reviews this roadmap, then prepares AGENTS.md and the initial README milestone. B01 starts once these planning items are ready.
+**Planning readiness** The Express and React packages are already scaffolded and tracked. B01 and F01 extend those packages and remain pending until the owner verifies their acceptance criteria. The README deferral does not block B01.
 
 ## 7. Backend Development Roadmap
 
@@ -55,7 +55,7 @@ Every endpoint milestone includes working authorization, validation, error behav
 
 ### Backend phase 1 — Foundation
 
-#### B01 — Backend Initialization
+#### B01 — Backend Scaffold Setup
 
 **Status** Pending
 
@@ -65,7 +65,7 @@ Every endpoint milestone includes working authorization, validation, error behav
 
 **Scope and constraints**
 
-- Initialize Express and strict TypeScript.
+- Extend the existing Express and strict TypeScript scaffold. Review dependencies, lockfile, scripts, and configuration before installing packages. Preserve backend TypeScript 5.9.3 for compatibility.
 - Configure environment variables, Helmet, Zod, ESLint, and Prettier.
 - Implement centralized error handling.
 - Configure Swagger/OpenAPI.
@@ -182,7 +182,7 @@ Every endpoint milestone includes working authorization, validation, error behav
 
 - Customer registration with automatic login.
 - Customer login.
-- Separate administrator login.
+- Separate administrator login at `POST /api/auth/admin/login`.
 - Current authenticated user endpoint.
 - Logout.
 - Authentication middleware.
@@ -201,7 +201,7 @@ Every endpoint milestone includes working authorization, validation, error behav
 - Do not return JWTs to frontend JavaScript.
 - Verify the user's current database role during authentication.
 - Validate Origin or Referer for state-changing requests.
-- Apply authentication rate limits.
+- Limit customer login to 10 failed attempts per 15 minutes, administrator login to 5 failed attempts per 15 minutes, and registration to 5 requests per hour.
 - Normalize email addresses.
 - Validate passwords, including bcrypt's 72-byte input limit.
 - Public registration must always create CUSTOMER accounts.
@@ -303,7 +303,7 @@ Execute this task before category and product management.
 - Support product specifications, pricing, discounts, inventory, visibility, featured status, and images.
 - Support one to five product images.
 - Implement immutable unique SKUs.
-- Allow validated manual SKUs or automatically generated ID-based SKUs.
+- Accept optional manual SKUs at creation, trim and uppercase them, and reject the reserved `CYVA-PRD-` prefix after normalization. Generate automatic SKUs from the database-assigned product ID, such as `CYVA-PRD-000024`. Use a unique temporary placeholder inside the creation transaction when necessary and persist the final SKU before commit. Use the assigned ID without `MAX(id) + 1` or a separate sequence table.
 - Calculate effective prices and discount percentages.
 - Validate integer monetary values and stock quantities.
 - Implement absolute stock updates.
@@ -775,7 +775,7 @@ Use a dedicated assistant service without RAG or additional AI frameworks.
 
 **Status** Pending
 
-**Objective** Verify the backend before any frontend initialization.
+**Objective** Verify the backend before F01 starts.
 
 **Dependencies** B01–B16, including B04.1, B04.2A and B04.2B
 
@@ -827,21 +827,21 @@ F01 starts after B17 passes. Every route consumes the actual backend through nat
 
 ### Frontend phase 1 — Frontend foundation
 
-#### F01 — React, Vite, and TypeScript Initialization
+#### F01 — React, Vite, and TypeScript Scaffold Setup
 
 **Status** Pending
 
 **Objective** Start the storefront development package.
 
-**Dependencies** B17 for sequence. Backend: B17.
+**Dependencies** Owner-verified B17.
 
 **Scope and constraints**
 
-Initialize client scripts, strict TypeScript, and the Vite proxy. Check real health responses and an existing image over the frontend origin.
+Extend the existing client scaffold. Review its dependencies, lockfile, scripts and configuration before installing packages. Complete strict TypeScript and proxy `/api` and `/uploads` through Vite. Use relative API and image URLs and check real health and image responses over the frontend origin.
 
 Design references. [§3 Frontend Technology Stack](DESIGN.md#3-frontend-technology-stack) · [§14 Project Structure and Coding Conventions](DESIGN.md#14-project-structure-and-coding-conventions).
 
-**Deliverables** Runnable client scaffold and proxy configuration.
+**Deliverables** Verified client setup and both proxy paths.
 
 **Acceptance criteria**
 
@@ -1109,7 +1109,7 @@ Design references. [§6.7 Customer Orders](DESIGN.md#67-customer-orders).
 
 **Scope and constraints**
 
-Wire /admin/login to the real admin auth flow. Protect the dashboard and inventory shells using AuthContext, responsive sidebar, and logout.
+Wire `/admin/login` to `POST /api/auth/admin/login`. Protect the dashboard and inventory shells using AuthContext, responsive sidebar, and logout.
 
 Design references. [§7.1 Admin Layout](DESIGN.md#71-admin-layout) · [§7.2 Admin Login](DESIGN.md#72-admin-login).
 
@@ -1311,7 +1311,7 @@ Design references. [§4 Pages and Routing](DESIGN.md#4-pages-and-routing) · [§
 
 | Local procedure | Expected result |
 |---|---|
-| Follow setup on a clean checkout. Configure environment values, apply migrations, run the essential seed and optional demo seed, and build each package. | Both packages build. The server starts on port 3001, the client reaches it through the proxy, and a repeat seed preserves existing data. |
+| Use the verified milestone commands to set up a clean checkout. Configure environment values, apply migrations, run the essential seed and optional demo seed, and build each package. | Both packages build. The server starts on port 3001, the client reaches it through the proxy, and a repeat seed preserves existing data. |
 | Register, log in and out, refresh a valid session, exercise expiry, and try wrong-role and wrong-origin requests. | Authentication and role controls behave correctly, expired sessions require login, and unauthorized reads and writes fail. |
 | Manage categories and products, attempt stale edits and referenced deletions, and replace images used by historical orders. | Validation and HTTP 409 protections work. Optimized WebP assets load, protected files survive, and historical snapshots stay unchanged. |
 | Browse the storefront, search, filter, sort, page and revisit the same URL. | Results and prices match the backend, controls retain state, and inactive products remain hidden from public browsing. |
@@ -1337,7 +1337,7 @@ Design references. [§4 Pages and Routing](DESIGN.md#4-pages-and-routing) · [§
 
 **Dependencies** I01.
 
-**Scope and constraints** Update the README with prerequisites, environment variable descriptions, installation, migrations, essential and demo seeding, demo accounts, development and build commands, and Swagger access. Explain the client/server architecture, database relationships, cookie authentication and role checks, checkout transaction and idempotency, and Groq integration. Document known limitations and approved future improvements. Prepare a student-friendly study and presentation guide covering setup, key tradeoffs, and a customer/admin demonstration.
+**Scope and constraints** Complete deferred Task 06 here. Prepare the final README from the verified implementation, covering prerequisites, environment variable descriptions, installation, migrations, essential and demo seeding, demo accounts, development and build commands, and Swagger access. Explain the client/server architecture, database relationships, cookie authentication and role checks, checkout transaction and idempotency, and Groq integration. Document known limitations and approved future improvements. Prepare a student-friendly study and presentation guide covering setup, key tradeoffs, and a customer/admin demonstration.
 
 **Deliverables** Final README, current Swagger/OpenAPI, and study and presentation material.
 
@@ -1388,11 +1388,11 @@ Every implementation task starts pending. Tasks are listed in execution order.
 
 | Area | Decision or verification needed |
 |---|---|
-| Earlier design versus latest brief | The older design names only the API proxy path and deferred the admin endpoint and checkout fingerprint format. This roadmap adds the uploads proxy, requires dedicated admin login, and fixes SHA-256 over canonical reviewed data. Unspecified routes and payload shapes are defined during backend implementation. |
+| API decisions | Backend implementation defines remaining endpoint routes and payload shapes. The administrator login route and checkout SHA-256 algorithm are approved. |
 | Database wording | The brief groups primary and foreign keys under auto-incrementing IDs. The ERD assigns auto-increment to primary keys and uses integer references for foreign keys. The roadmap follows the ERD without altering its fields. |
 | Prisma and SQLite | Select a compatible Prisma version and SQLite adapter at B02. Verify foreign keys, custom constraints, WAL, busy timeout and supported contention handling in B03 and B17. |
-| IDs and canonicalization | B08 must generate unique ID-based SKUs without adding a field or weakening the required SKU constraint. The exact transaction and collision handling remain open. B11 must define deterministic serialization, including product order and representation of optional discounted prices. |
+| Canonicalization | B11 defines deterministic serialization for the approved SHA-256 fingerprint, including product order and representation of optional discounted prices. |
 | Checkout recovery | Preserve reviewed request and customer identity with the pending key. Reuse it only for the same logical attempt after an uncertain response. Clear or replace pending state as appropriate after a definitive outcome or customer change. Business conflicts require explicit review. |
-| Cookie and proxy behavior | Verify local same-origin cookie delivery, state-changing origin checks, docs and upload access under Helmet, and the HTTPS Secure flag when applicable. Exact authentication rate-limit values are finalized during B05. |
+| Cookie and proxy behavior | Verify local same-origin cookie delivery, state-changing origin checks, docs and upload access under Helmet, and the HTTPS Secure flag when applicable. Verify the approved thresholds in B05. |
 | Images and seeding | Verify licensed fixtures, cleanup behavior across file and database operations, and isolation of optional demo data. Historical references limit file deletion. |
 | AI and schedule | Choose the Groq model through environment configuration during B16. Preserve a working store when the service fails. The owner reviews schedule changes before reducing any approved scope. |
