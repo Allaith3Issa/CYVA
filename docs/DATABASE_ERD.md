@@ -1078,7 +1078,7 @@ server/
 └── tsconfig.json
 ```
 
-This is the planned structure.
+This tree describes the database design’s target organization. See the [backend architecture](BACKEND_ARCHITECTURE.md) for the implemented source tree and layer responsibilities.
 
 Exact database file location and Prisma configuration must be verified against the selected Prisma version during implementation.
 

@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import { z } from 'zod';
 import { disconnectPrisma, getPrisma, withSqliteRetry } from '../src/prisma.js';
-import { emailAddress, password } from '../src/routes/auth.js';
+import { emailAddress, password } from '../src/schemas/auth.js';
 
 const admin = z
   .object({

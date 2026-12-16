@@ -3,17 +3,12 @@ import { mkdir, unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import multer from 'multer';
 import { HttpError } from '../http.js';
 import { getPrisma } from '../prisma.js';
 
 export const uploadRoot = resolve(
   process.env.UPLOAD_DIR ?? fileURLToPath(new URL('../../uploads', import.meta.url)),
 );
-export const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 5, fields: 1, parts: 6 },
-});
 export const validStorageKey = /^(categories|products)\/[a-f0-9-]+\.webp$/;
 export const imageUrl = (key: string) => '/uploads/' + key;
 

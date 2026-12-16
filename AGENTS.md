@@ -14,7 +14,7 @@ Both independent npm packages were scaffolded by the owner and are present in Gi
 
 | Package | Observed baseline | Pending work |
 |---|---|---|
-| Server | Express 5.3.0, TypeScript 5.9.3, tsx 4.23.15, ESLint 10.17.0, typescript-eslint 8.75.0, Prettier 3.10.2, and eslint-config-prettier 10.2.0. Strict TypeScript is enabled. | B01 extends the scaffold. Review the existing TypeScript, ESLint, Prettier, and npm scripts. The current test script is a placeholder. |
+| Server | Express 5.3.0, TypeScript 5.9.3, tsx 4.23.15, ESLint 10.17.0, typescript-eslint 8.75.0, Prettier 3.10.2, and eslint-config-prettier 10.2.0. Strict TypeScript is enabled. | The backend checkpoint is complete. Final acceptance follows integrated frontend and end-to-end testing. |
 | Client | React and React DOM 19.3.1, Vite 8.4.2, TypeScript 6.0.3, ESLint 10.17.0, and typescript-eslint 8.75.0. Vite and ESLint configs and development, build, lint, and preview scripts already exist. | F01 extends the scaffold after B17. Review strict TypeScript for the app and tooling, lint and build configuration, and the missing Vite proxies. |
 
 Extend the existing client package when F01 starts after backend verification. Task 06 README work is deferred to D01. At D01, document the completed implementation.
@@ -37,7 +37,7 @@ Report blockers without bypassing requirements. Keep unrelated refactoring, futu
 
 ## Structure and coding style
 
-Keep independent `client/package.json` and `server/package.json` files. The trees describe the target organization. Add directories and files as their tasks need them. Keep frontend components and pages reasonably flat and avoid unnecessary barrel exports.
+Keep independent `client/package.json` and `server/package.json` files. Follow the approved structure and create files as their tasks need them. Keep frontend components and pages reasonably flat and avoid unnecessary barrel exports.
 
 ```text
 CYVA/
@@ -65,23 +65,27 @@ client/
     └── main.tsx
 ```
 
-```text
-server/
-├── prisma/
-├── uploads/
-├── src/
-│   ├── controllers/
-│   ├── routes/
-│   ├── middleware/
-│   ├── schemas/
-│   ├── services/
-│   ├── prisma.ts
-│   ├── swagger.ts
-│   ├── types.ts
-│   ├── utils.ts
-│   └── index.ts
-└── .env.example
-```
+See the [backend architecture](docs/BACKEND_ARCHITECTURE.md) for the source tree, layer responsibilities, and import conventions.
+
+### Mandatory Architecture and Structure Compliance
+
+1. Follow the approved architecture and directory structure as mandatory project requirements.
+2. Read the relevant documentation and inspect the existing structure before implementation.
+3. Follow documented naming, file responsibilities, and separation of concerns.
+4. Obtain explicit owner approval before introducing, removing, renaming, or reorganizing an architectural layer.
+5. Add files within approved directories when the task requires them and the files follow the layer’s responsibilities.
+6. Preserve approved patterns, frameworks, state management, and dependencies. Surface conflicting proposals for owner review.
+7. Keep architecture documentation faithful to owner-approved decisions. Correct unauthorized deviations in the implementation.
+8. Prioritize architectural consistency, readability, maintainability, and correctness when choosing an implementation.
+9. Keep the code understandable to a university student and use straightforward implementations.
+10. Require architecture compliance in addition to passing builds, lint checks, and automated tests.
+11. Perform and report a final architecture compliance review for every substantial implementation task.
+12. Correct unauthorized structural deviations before reporting task completion.
+13. When an architectural change is necessary, describe the reason, alternatives, affected files, and consequences, and obtain owner approval before implementing it.
+14. Apply these rules equally to frontend and backend development.
+15. During autonomous phase work, stay within the approved architecture.
+16. Continue authorized implementation and non-destructive verification without unnecessary intermediate approvals.
+17. Leave commits, pushes, deployments, destructive database operations, and unapproved architecture changes under owner control.
 
 Prefer clear names, explicit behavior, focused modules, simple functions, async/await, predictable errors, and practical security. Avoid premature optimization, speculative abstractions, excessive configuration, repository layers, dependency injection frameworks, and generic base controllers or services. Comment important business rules, security decisions, and non-obvious choices. Use English for identifiers, comments, technical documentation, and interface text, with the approved bilingual assistant responses as the exception.
 

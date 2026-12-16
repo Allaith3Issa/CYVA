@@ -301,16 +301,10 @@ test('Gemini conversations, grounded results, invalid combinations, budgets and 
       model: 'gemini-3.1-flash-lite',
       config: { responseMimeType: 'application/json' },
     });
-    provider.mockResolvedValueOnce(
-      geminiAnswer({
-        message: 'What currency did you have in mind?',
-        clarify: true,
-        currency: 'ambiguous',
-      }),
-    );
     expect(
-      (await ask(session, { message: 'I have five hundred pounds.' }).expect(200)).body.mode,
-    ).toBe('none');
+      (await ask(session, { message: 'My budget is five hundred British pounds.' }).expect(200))
+        .body,
+    ).toMatchObject({ mode: 'none', message: expect.stringContaining('new Syrian pounds') });
     provider
       .mockResolvedValueOnce(geminiAnswer({ ...combination, productIds: [productId, 999999] }))
       .mockResolvedValueOnce(geminiAnswer(combination));
@@ -324,22 +318,20 @@ test('Gemini conversations, grounded results, invalid combinations, budgets and 
       products: [{ id: productId, price: 125, quantity: 1 }],
     });
     expect(valid.body.message).not.toContain('{{');
-    expect(provider).toHaveBeenCalledTimes(4);
-    provider
-      .mockResolvedValueOnce(geminiAnswer(combination))
-      .mockResolvedValueOnce(geminiAnswer(combination));
+    expect(provider).toHaveBeenCalledTimes(3);
+    provider.mockResolvedValueOnce(geminiAnswer(combination));
     const overBudget = await ask(session, {
       message: 'Actually, increase my budget to 700.',
       budget: 100,
     }).expect(200);
     expect(overBudget.body).toMatchObject({ mode: 'none', products: [] });
-    expect(provider).toHaveBeenCalledTimes(6);
+    expect(provider).toHaveBeenCalledTimes(4);
     provider.mockResolvedValueOnce(
       geminiAnswer({ message: 'I can help you compare your options.' }),
     );
     await ask(session, { message: 'Can we compare two watches?' }).expect(200);
     await ask(session, { message: 'One more question' }).expect(429);
-    expect(provider).toHaveBeenCalledTimes(7);
+    expect(provider).toHaveBeenCalledTimes(5);
   } finally {
     delete process.env.GEMINI_API_KEY;
   }
@@ -403,7 +395,6 @@ test('Gemini validates current inventory, budget transitions and untrusted respo
   provider.mockReset();
   try {
     await updateProduct({ stock: 2 });
-    provider.mockResolvedValueOnce(geminiAnswer(pair)).mockResolvedValueOnce(geminiAnswer(pair));
     expect(
       (await ask(session, { message: 'Keep my budget the same.', history }).expect(200)).body.mode,
     ).toBe('none');
@@ -456,12 +447,20 @@ test('Gemini validates current inventory, budget transitions and untrusted respo
     ).toEqual([]);
 
     await updateProduct({ stock: 2, isActive: false });
-    provider.mockResolvedValueOnce(
-      geminiAnswer({ message: 'The catalog has no available options.' }),
-    );
-    await ask(anotherCustomer, { message: 'What watches are available?' }).expect(200);
-    expect(JSON.parse(provider.mock.calls.at(-1)![0].contents).catalog).toEqual([]);
-    expect(provider).toHaveBeenCalledTimes(11);
+    expect(
+      (await ask(anotherCustomer, { message: 'What watches are available?' }).expect(200)).body,
+    ).toMatchObject({
+      mode: 'none',
+      products: [],
+      message: 'There are currently no available products in the catalog.',
+    });
+    expect(provider).toHaveBeenCalledTimes(8);
+    await updateProduct({ isActive: true });
+    const quotaCustomer = await assistantCustomer();
+    for (let count = 0; count < 3; count++) {
+      provider.mockResolvedValueOnce(geminiAnswer());
+      await ask(quotaCustomer, { message: 'Hello' }).expect(200);
+    }
     provider.mockResolvedValueOnce({ text: 'malformed' });
     const last = await ask(anotherCustomer, { message: 'Any other ideas?' }).expect(200);
     expect(last.body.products).toEqual([]);
@@ -530,6 +529,538 @@ test('Gemini compares verified products and permits only one operation per custo
     await comparison;
     clock.mockRestore();
     delete process.env.GEMINI_API_KEY;
+  }
+});
+
+test('Swagger budget regressions return compatible products from a populated catalog', async () => {
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 183_000);
+  const db = getPrisma();
+  const necklaceCategory = await db.category.create({
+    data: { name: 'Necklaces', slug: 'necklaces' },
+  });
+  const watch = await db.product.create({
+    data: {
+      categoryId,
+      sku: 'FORMAL-WATCH',
+      name: 'Formal Dress Watch',
+      description: 'A dress watch designed for a suit and formal occasions.',
+      gender: 'MEN',
+      style: 'Formal',
+      price: 250,
+      discountedPrice: 220,
+      stock: 2,
+    },
+  });
+  const necklace = await db.product.create({
+    data: {
+      categoryId: necklaceCategory.id,
+      sku: 'FORMAL-NECKLACE',
+      name: 'Silver Pendant',
+      description: 'A silver pendant for formal occasions.',
+      material: 'Silver',
+      price: 230,
+      stock: 2,
+    },
+  });
+  const before = process.env.NODE_ENV;
+  const diagnostic = vi.spyOn(console, 'debug').mockImplementation(() => {});
+  const session = await assistantCustomer();
+  const secondSession = await assistantCustomer();
+  const set = {
+    mode: 'combination',
+    productIds: [watch.id, necklace.id],
+    requirements: [
+      { categoryId, quantity: 1, attributes: [] },
+      { categoryId: necklaceCategory.id, quantity: 1, attributes: [] },
+    ],
+    message: `هي قطعتين بيلبقوا سوا: {{${watch.id}:name}} و{{${necklace.id}:name}}.`,
+    clarify: true,
+    currency: 'ambiguous',
+    budget: 50,
+  };
+  process.env.NODE_ENV = 'development';
+  process.env.GEMINI_API_KEY = 'fixture-placeholder';
+  provider.mockReset();
+  try {
+    for (const input of [
+      { message: 'بدي ساعة وقلادة سوا بـ 500 ليرة' },
+      { message: 'بدي ساعة وقلادة، معي خمسمية ليرة للقطعتين سوا' },
+      { message: 'بدي ساعة وقلادة سوا', budget: 500, budgetMode: 'combined' },
+    ]) {
+      provider.mockResolvedValueOnce(geminiAnswer(set));
+      const { body } = await ask(session, input).expect(200);
+      expect(body).toMatchObject({
+        mode: 'combination',
+        combinedTotal: 450,
+        products: [
+          { id: watch.id, price: 220, quantity: 1, imageUrl: null },
+          { id: necklace.id, price: 230, quantity: 1, imageUrl: null },
+        ],
+      });
+      expect(body.message).toContain('بيلبقوا سوا');
+      expect(JSON.parse(provider.mock.calls.at(-1)![0].contents)).toMatchObject({
+        budget: 500,
+        budgetMode: 'combined',
+        currency: 'SYP',
+      });
+    }
+
+    provider
+      .mockResolvedValueOnce(
+        geminiAnswer({ message: 'ممكن توضح الميزانية والعملة؟', clarify: true, currency: 'other' }),
+      )
+      .mockResolvedValueOnce(
+        geminiAnswer({
+          mode: 'alternatives',
+          productIds: [watch.id],
+          budget: 25,
+          currency: 'other',
+          message: `للبس الرسمي بنصحك بـ {{${watch.id}:name}}. السعر {{${watch.id}:price}}.`,
+        }),
+      );
+    const formal = await ask(session, { message: 'اقترحلي ساعة رجالية تناسب اللبس الرسمي' }).expect(
+      200,
+    );
+    expect(formal.body).toMatchObject({
+      mode: 'alternatives',
+      products: [{ id: watch.id, imageUrl: null }],
+      message: expect.stringContaining('السعر 220 SYP'),
+    });
+    expect(JSON.parse(provider.mock.calls.at(-1)![0].contents)).toMatchObject({
+      budget: null,
+      catalog: expect.arrayContaining([
+        expect.objectContaining({
+          id: watch.id,
+          gender: 'MEN',
+          style: 'Formal',
+          description: expect.stringContaining('formal'),
+        }),
+      ]),
+    });
+
+    const unaffordable = await ask(session, { message: 'بدي ساعة وقلادة سوا بـ 200 ليرة' }).expect(
+      200,
+    );
+    expect(unaffordable.body).toMatchObject({
+      mode: 'none',
+      products: [],
+      message: 'ما في تشكيلة كاملة مطابقة ضمن هالميزانية.',
+    });
+    const noWatch = await ask(secondSession, { message: 'اقترحلي ساعة تحت 50 ليرة' }).expect(200);
+    expect(noWatch.body).toMatchObject({
+      mode: 'none',
+      products: [],
+      message: 'ما في منتجات مطابقة ضمن هالميزانية.',
+    });
+    expect(provider).toHaveBeenCalledTimes(5);
+
+    provider
+      .mockResolvedValueOnce(geminiAnswer({ mode: 'alternatives', productIds: [necklace.id] }))
+      .mockResolvedValueOnce(
+        geminiAnswer({
+          mode: 'alternatives',
+          productIds: [watch.id],
+          message: `أقترح {{${watch.id}:name}}.`,
+        }),
+      );
+    const secret = 'AQfixture-key-never-send';
+    const jwt = 'eyJsample.eyJbody.signature';
+    const corrected = await ask(secondSession, { message: `اقترحلي ساعة ${secret} ${jwt}` }).expect(
+      200,
+    );
+    expect(corrected.body.products).toMatchObject([{ id: watch.id }]);
+    expect(JSON.stringify(provider.mock.calls)).not.toContain(secret);
+    expect(JSON.stringify(provider.mock.calls)).not.toContain(jwt);
+    expect(diagnostic).toHaveBeenCalledWith(
+      'CYVA assistant',
+      expect.objectContaining({
+        catalogSize: expect.any(Number),
+        currency: 'SYP',
+        mode: 'alternatives',
+        reason: 'category',
+      }),
+    );
+    expect(JSON.stringify(diagnostic.mock.calls)).not.toMatch(/AQfixture|eyJsample|اقترحلي/);
+    const redundantQuestion = geminiAnswer({
+      message: 'ممكن توضح الميزانية والعملة؟',
+      clarify: true,
+      currency: 'ambiguous',
+    });
+    provider.mockResolvedValueOnce(redundantQuestion).mockResolvedValueOnce(redundantQuestion);
+    const fallback = await ask(secondSession, {
+      message: 'اقترحلي ساعة رجالية تناسب اللبس الرسمي',
+    }).expect(200);
+    expect(fallback.body).toMatchObject({
+      mode: 'alternatives',
+      products: [{ id: watch.id, price: 220 }],
+    });
+
+    provider.mockResolvedValueOnce(
+      geminiAnswer({ message: 'بتفضل لون معيّن للساعة؟', clarify: true }),
+    );
+    const styleQuestion = await ask(secondSession, { message: 'اقترحلي ساعة' }).expect(200);
+    expect(styleQuestion.body).toMatchObject({ mode: 'none', message: 'بتفضل لون معيّن للساعة؟' });
+  } finally {
+    if (before === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = before;
+    diagnostic.mockRestore();
+    clock.mockRestore();
+    delete process.env.GEMINI_API_KEY;
+  }
+});
+
+test('budget-only follow-ups update the cap and retain the requested set', async () => {
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 244_000);
+  const db = getPrisma();
+  const necklaceCategory = await db.category.findUniqueOrThrow({ where: { slug: 'necklaces' } });
+  const previousPendant = await db.product.findUniqueOrThrow({ where: { sku: 'FORMAL-NECKLACE' } });
+  await db.product.update({ where: { id: previousPendant.id }, data: { isActive: false } });
+  const watch = await db.product.create({
+    data: {
+      categoryId,
+      sku: 'FOLLOW-UP-WATCH',
+      name: 'Black Evening Watch',
+      description: 'Formal watch with a black finish',
+      color: 'Black',
+      style: 'Formal',
+      price: 14000,
+      discountedPrice: 12000,
+      stock: 2,
+    },
+  });
+  const pendant = await db.product.create({
+    data: {
+      categoryId: necklaceCategory.id,
+      sku: 'FOLLOW-UP-PENDANT',
+      name: 'Silver Evening Pendant',
+      description: 'Formal silver necklace',
+      material: 'Silver',
+      price: 7000,
+      stock: 1,
+    },
+  });
+  const session = await assistantCustomer();
+  const secondSession = await assistantCustomer();
+  const originalMessage = 'بدي ساعة وقلادة سوا بـ 500 ليرة';
+  const history = [
+    { role: 'user', content: originalMessage },
+    { role: 'assistant', content: 'ما في تشكيلة كاملة مطابقة ضمن هالميزانية.' },
+  ];
+  const set = {
+    mode: 'combination',
+    productIds: [watch.id, pendant.id],
+    budget: 500,
+    currency: 'SYP',
+    message: `هيك فيك تنسّق {{${watch.id}:name}} مع {{${pendant.id}:name}}.`,
+    requirements: [
+      { categoryId, quantity: 1, attributes: ['Black'] },
+      { categoryId: necklaceCategory.id, quantity: 1, attributes: ['Silver'] },
+    ],
+  };
+  const results = [
+    { id: watch.id, price: 12000, quantity: 1 },
+    { id: pendant.id, price: 7000, quantity: 1 },
+  ];
+  const before = process.env.NODE_ENV;
+  const diagnostic = vi.spyOn(console, 'debug').mockImplementation(() => {});
+  process.env.NODE_ENV = 'development';
+  process.env.GEMINI_API_KEY = 'fixture-placeholder';
+  provider.mockReset();
+  try {
+    const original = await ask(secondSession, { message: originalMessage }).expect(200);
+    expect(original.body).toMatchObject({
+      mode: 'none',
+      products: [],
+      message: history[1]?.content,
+    });
+    expect(provider).not.toHaveBeenCalled();
+    expect(diagnostic).toHaveBeenLastCalledWith(
+      'CYVA assistant',
+      expect.objectContaining({
+        budget: 500,
+        reason: 'no-affordable-match',
+      }),
+    );
+
+    for (const [message, budget] of [
+      ['طيب زيد الميزانية لخمسين ألف', 50000],
+      ['خلي الميزانية ثلاثين ألف', 30000],
+      ['نزل الميزانية لعشرين ألف', 20000],
+      ['خليها خمسين ألف', 50000],
+      ['Actually, increase my budget to fifty thousand.', 50000],
+      ['طيب زيد الميزانية لـ 50000 ليرة', 50000],
+      ['شيل الميزانية', null],
+    ] as const) {
+      provider.mockResolvedValueOnce(geminiAnswer(set));
+      const { body } = await ask(provider.mock.calls.length < 5 ? session : secondSession, {
+        message,
+        history,
+      }).expect(200);
+      expect(body).toMatchObject({ mode: 'combination', combinedTotal: 19000, products: results });
+      expect(JSON.parse(provider.mock.calls.at(-1)![0].contents)).toMatchObject({
+        budget,
+        budgetMode: 'combined',
+        currency: 'SYP',
+      });
+      expect(diagnostic).toHaveBeenLastCalledWith(
+        'CYVA assistant',
+        expect.objectContaining({ budget, mode: 'combination' }),
+      );
+    }
+
+    provider.mockResolvedValueOnce(geminiAnswer(set));
+    const explicit = await ask(secondSession, {
+      message: 'خليها خمسين ألف',
+      history,
+      budget: 22000,
+      budgetMode: 'combined',
+    }).expect(200);
+    expect(explicit.body).toMatchObject({ combinedTotal: 19000, products: results });
+    expect(JSON.parse(provider.mock.calls.at(-1)![0].contents)).toMatchObject({
+      budget: 22000,
+      budgetMode: 'combined',
+    });
+
+    const preferenceHistory = [
+      { role: 'user', content: 'بدي 2 ساعات سود وقلادة فضة سوا، ميزانيتي 500 ليرة لكل قطعة' },
+      { role: 'user', content: 'كل ساعة بحدود 800 ليرة' },
+      { role: 'assistant', content: 'ميزانيتي 75 USD. بدي ساعة واحدة.' },
+    ];
+    provider.mockResolvedValueOnce(geminiAnswer(set)).mockResolvedValueOnce(
+      geminiAnswer({
+        ...set,
+        productIds: [watch.id, watch.id, pendant.id],
+        requirements: [{ categoryId, quantity: 2, attributes: ['Black'] }, set.requirements[1]],
+      }),
+    );
+    const quantity = await ask(secondSession, {
+      message: 'خلي ميزانية كل ساعة لعشرين ألف',
+      history: preferenceHistory,
+    }).expect(200);
+    expect(quantity.body).toMatchObject({
+      mode: 'combination',
+      combinedTotal: 31000,
+      products: [{ ...results[0], quantity: 2 }, results[1]],
+    });
+    expect(JSON.parse(provider.mock.calls.at(-1)![0].contents)).toMatchObject({
+      budget: 20000,
+      budgetMode: 'per-item',
+      currency: 'SYP',
+      history: preferenceHistory,
+    });
+    expect(diagnostic).toHaveBeenCalledWith(
+      'CYVA assistant',
+      expect.objectContaining({ reason: 'quantity' }),
+    );
+  } finally {
+    if (before === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = before;
+    diagnostic.mockRestore();
+    clock.mockRestore();
+    delete process.env.GEMINI_API_KEY;
+    await db.product.update({
+      where: { id: previousPendant.id },
+      data: { isActive: previousPendant.isActive },
+    });
+  }
+});
+
+test('occasion preferences rank verified sets and only explicit style requirements exclude products', async () => {
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 305_000);
+  const db = getPrisma();
+  const necklaceCategory = await db.category.findUniqueOrThrow({ where: { slug: 'necklaces' } });
+  const active = await db.product.findMany({ where: { isActive: true }, select: { id: true } });
+  const ids = active.map(({ id }) => id);
+  await db.product.updateMany({ where: { id: { in: ids } }, data: { isActive: false } });
+  const create = (
+    categoryId: number,
+    sku: string,
+    name: string,
+    description: string,
+    price: number,
+    style: string | null,
+  ) => db.product.create({ data: { categoryId, sku, name, description, price, style, stock: 1 } });
+  const formal = await create(
+    categoryId,
+    'OCCASION-FORMAL',
+    'Slim Dial',
+    'A clean face for a formal outfit.',
+    22000,
+    'Formal',
+  );
+  const casual = await create(
+    categoryId,
+    'OCCASION-CASUAL',
+    'Canvas Watch',
+    'An everyday watch with a canvas strap.',
+    21000,
+    'Casual',
+  );
+  const pendant = await create(
+    necklaceCategory.id,
+    'OCCASION-PENDANT',
+    'Circle Pendant',
+    'A polished silver pendant supplied in a gift box.',
+    12000,
+    null,
+  );
+  const casualNecklace = await create(
+    necklaceCategory.id,
+    'OCCASION-EVERYDAY',
+    'Cord Necklace',
+    'A cord necklace for casual outfits.',
+    18000,
+    'Casual',
+  );
+  const expensive = await create(
+    necklaceCategory.id,
+    'OCCASION-PRICEY',
+    'Evening Pendant',
+    'A pendant with a formal style.',
+    35000,
+    'Formal',
+  );
+  const first = await assistantCustomer();
+  const second = await assistantCustomer();
+  const third = await assistantCustomer();
+  const before = process.env.NODE_ENV;
+  const diagnostic = vi.spyOn(console, 'debug').mockImplementation(() => {});
+  process.env.NODE_ENV = 'development';
+  process.env.GEMINI_API_KEY = 'fixture-placeholder';
+  provider.mockReset();
+  const budget = { budget: 50000, budgetMode: 'combined' };
+  const modelSet = (watchId: number, pendantId: number, attribute: string) =>
+    geminiAnswer({
+      mode: 'combination',
+      productIds: [watchId, pendantId],
+      message: `{{${watchId}:name}} and {{${pendantId}:name}} are perfect formal products.`,
+      requirements: [
+        { categoryId, quantity: 1, attributes: [attribute] },
+        { categoryId: necklaceCategory.id, quantity: 1, attributes: [attribute] },
+      ],
+    });
+  const expectedFormal = {
+    mode: 'combination',
+    combinedTotal: 34000,
+    products: [
+      { id: formal.id, quantity: 1 },
+      { id: pendant.id, quantity: 1 },
+    ],
+  };
+  const expectedCasual = {
+    mode: 'combination',
+    combinedTotal: 39000,
+    products: expect.arrayContaining([
+      expect.objectContaining({ id: casual.id, quantity: 1 }),
+      expect.objectContaining({ id: casualNecklace.id, quantity: 1 }),
+    ]),
+  };
+  try {
+    for (const [body, limitation] of [
+      [
+        {
+          message:
+            'Recommend a watch and necklace for a formal outfit. My total budget is 50000 SYP.',
+        },
+        /not confirm/,
+      ],
+      [
+        { message: 'Recommend a watch and necklace for a formal outfit.', ...budget },
+        /not confirm/,
+      ],
+      [{ message: 'بدي ساعة وقلادة سوا للباس رسمي ضمن ٥٠٠٠٠ ليرة' }, /ما بتأكد/],
+    ] as const) {
+      provider.mockResolvedValueOnce(modelSet(formal.id, pendant.id, 'formal'));
+      const { body: answer } = await ask(first, body).expect(200);
+      expect(answer).toMatchObject(expectedFormal);
+      expect(answer.message).toMatch(limitation);
+      expect(answer.message).not.toContain('perfect formal');
+    }
+    expect(diagnostic).toHaveBeenCalledWith(
+      'CYVA assistant',
+      expect.objectContaining({ reason: 'ignored-inferred-attributes', budget: 50000 }),
+    );
+
+    const clarify = geminiAnswer({ message: 'Could you clarify the occasion?', clarify: true });
+    provider.mockResolvedValueOnce(clarify).mockResolvedValueOnce(clarify);
+    const casualEnglish = await ask(first, {
+      message: 'Recommend a watch and necklace for a casual outfit.',
+      ...budget,
+    }).expect(200);
+    expect(casualEnglish.body).toMatchObject(expectedCasual);
+    expect(casualEnglish.body.message).not.toMatch(/[?؟]/);
+
+    provider.mockResolvedValueOnce(modelSet(formal.id, pendant.id, 'casual'));
+    const casualArabic = await ask(first, {
+      message: 'بدي ساعة وقلادة للبس الكاجوال',
+      ...budget,
+    }).expect(200);
+    expect(casualArabic.body).toMatchObject(expectedCasual);
+    expect(diagnostic).toHaveBeenCalledWith(
+      'CYVA assistant',
+      expect.objectContaining({ reason: 'closer-catalog-match' }),
+    );
+
+    for (const message of ['Suggest a birthday gift.', 'اقترحلي هدية لعيد ميلاد']) {
+      provider.mockResolvedValueOnce(clarify).mockResolvedValueOnce(clarify);
+      const { body } = await ask(second, { message, ...budget }).expect(200);
+      expect(body).toMatchObject({
+        mode: 'alternatives',
+        products: [{ id: pendant.id, price: 12000 }],
+      });
+      expect(body.message).not.toMatch(/[?؟]/);
+    }
+
+    for (const message of [
+      'Recommend a watch and necklace. Both must be casual.',
+      'بدي ساعة وقلادة سوا. لازم يكون الستايل كاجوال.',
+    ]) {
+      provider.mockResolvedValueOnce(modelSet(casual.id, casualNecklace.id, 'casual'));
+      const { body } = await ask(third, { message, ...budget }).expect(200);
+      expect(body).toMatchObject(expectedCasual);
+      expect(body.message).not.toContain('perfect formal');
+      expect(
+        JSON.parse(provider.mock.calls.at(-1)![0].contents).catalog.map(
+          ({ id }: { id: number }) => id,
+        ),
+      ).toEqual(expect.arrayContaining([casual.id, casualNecklace.id]));
+      expect(
+        JSON.parse(provider.mock.calls.at(-1)![0].contents).catalog.map(
+          ({ id }: { id: number }) => id,
+        ),
+      ).not.toContain(formal.id);
+    }
+
+    for (const message of [
+      'Recommend a watch and necklace. Both must be formal.',
+      'بدي ساعة وقلادة سوا. لازم يكون الستايل رسمي.',
+    ]) {
+      const { body } = await ask(third, { message, ...budget }).expect(200);
+      expect(body).toMatchObject({ mode: 'none', products: [] });
+      expect(body.message).toMatch(/required style|الستايل المطلوب/);
+    }
+    for (const message of [
+      'Recommend a watch and necklace for a casual outfit.',
+      'بدي ساعة وقلادة سوا للبس اليومي',
+    ]) {
+      const { body } = await ask(second, { message, budget: 500, budgetMode: 'combined' }).expect(
+        200,
+      );
+      expect(body).toMatchObject({ mode: 'none', products: [] });
+      expect(body.message).toMatch(/within that budget|ضمن هالميزانية/);
+    }
+    expect(provider).toHaveBeenCalledTimes(12);
+  } finally {
+    if (before === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = before;
+    diagnostic.mockRestore();
+    clock.mockRestore();
+    delete process.env.GEMINI_API_KEY;
+    await db.product.updateMany({
+      where: { id: { in: [formal.id, casual.id, pendant.id, casualNecklace.id, expensive.id] } },
+      data: { isActive: false },
+    });
+    await db.product.updateMany({ where: { id: { in: ids } }, data: { isActive: true } });
   }
 });
 

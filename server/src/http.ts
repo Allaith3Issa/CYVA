@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { identifier } from './schemas/common.js';
 
 export class HttpError extends Error {
   constructor(
@@ -12,14 +13,6 @@ export class HttpError extends Error {
   }
 }
 
-export const identifier = z.coerce.number().int().min(1).max(2147483647);
-export const money = z.number().int().positive().max(10000000);
-export const quantity = z.number().int().min(1).max(100);
-export const pageQuery = (size = 10, max = 20) =>
-  z.object({
-    page: z.coerce.number().int().min(1).max(1000000).default(1),
-    limit: z.coerce.number().int().min(1).max(max).default(size),
-  });
 export function pagination(page: number, limit: number, total: number) {
   return { page, limit, total, totalPages: Math.ceil(total / limit) };
 }
@@ -45,7 +38,4 @@ export function body(request: Request): unknown {
       }
     })
     .parse(request.body?.data);
-}
-export function effectivePrice(product: { price: number; discountedPrice: number | null }) {
-  return product.discountedPrice ?? product.price;
 }

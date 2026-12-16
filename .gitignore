@@ -24,6 +24,7 @@ coverage
 
 # Backend runtime files and test output
 /server/uploads/
+/server/demo-uploads/
 /server/test-results/
 /server/src/generated/prisma/
 /server/**/*.db

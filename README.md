@@ -1,6 +1,8 @@
 # CYVA
 Luxury watches and accessories store with the CYVA Style Concierge.
 
+See the [backend architecture](docs/BACKEND_ARCHITECTURE.md) for the source tree, request flow, and coding conventions. The [roadmap](docs/ROADMAP.md#14-implementation-progress-tracker) records checkpoint verification and remaining integration work.
+
 ## Run the Gemini assistant locally
 
 Use the existing migrated CYVA database and a customer account. For product scenarios, use a test catalog with active, in-stock watches and necklaces. From the repository root in Windows CMD, run:

@@ -1,4 +1,4 @@
-import { apiComponents, apiPaths } from './apiDocumentation.js';
+import { apiComponents, apiPaths } from './config/openApi.js';
 
 export const openApi = {
   openapi: '3.0.3',

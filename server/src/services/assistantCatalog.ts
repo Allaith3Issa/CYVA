@@ -1,4 +1,4 @@
-import { effectivePrice } from '../http.js';
+import { effectivePrice } from '../utils.js';
 import { getPrisma } from '../prisma.js';
 import type { AssistantResult } from './gemini.js';
 
@@ -27,6 +27,11 @@ export async function assistantCatalog(ids?: number[]) {
   });
 }
 export type AssistantProduct = Awaited<ReturnType<typeof assistantCatalog>>[number];
+type RequestedCategory = { id: number; quantity: number | undefined };
+type SelectedProduct = { product: AssistantProduct; quantity: number; price: number };
+type SelectionResult =
+  | { selected: SelectedProduct[] }
+  | { reason: 'invalid-mode' | 'unavailable' | 'category' | 'budget' | 'combination' };
 
 const categoryAliases: Record<string, string> = {
   watches: 'watch watches timepiece ساعة ساعات ساعه',
@@ -34,6 +39,72 @@ const categoryAliases: Record<string, string> = {
   belts: 'belt belts حزام احزمة',
   'prayer-beads': 'prayer beads مسبحة مسبحه سبحة سبحه مسابح',
 };
+const styleTerms = [
+  /\b(?:formal|dressy|black[- ]tie)\b|رسمي[ةه]?/iu,
+  /\b(?:casual|everyday|laid[- ]back)\b|كاجوال|يومي[ةه]?/iu,
+  /\b(?:sporty|sportswear|athletic)\b|رياضي[ةه]?/iu,
+  /\b(?:classic|traditional)\b|كلاسيكي[ةه]?|تقليدي[ةه]?/iu,
+  /\b(?:minimal(?:ist)?|understated|simple)\b|بسيط[ةه]?|ناعم[ةه]?/iu,
+  /\b(?:elegant|refined)\b|انيق[ةه]?|أنيق[ةه]?/iu,
+];
+const occasionTerms = [
+  /\b(?:gift|present|birthday|anniversary)\b|هدي[ةه]|عيد ميلاد|ذكرى/iu,
+  /\b(?:wedding|ceremony|gala|graduation)\b|عرس|زفاف|حفل|تخرج/iu,
+];
+const requiredBefore =
+  /(?:\b(?:must(?: be)?|only|strictly|exclusively|require(?:d|s)?|exact(?:ly)?)\b|لازم|فقط|حصرا|حصراً|بالضبط|ما بدي غير)\s+(?:(?:be|have|match|want|need|show|me|with|an?|the|verified|documented|style|is|يكون|تكون|(?:ال)?ستايل|طابع|لبس)\s+){0,4}$/iu;
+const requiredAfter = /^\s*(?:style\s+)?(?:\bonly\b|فقط|حصرا|حصراً|بالضبط)/iu;
+
+export function shoppingPreferences(turns: string[]) {
+  const styles =
+    [...turns]
+      .reverse()
+      .map((turn) =>
+        styleTerms.flatMap((pattern) => {
+          const match = turn.match(pattern);
+          if (!match) return [];
+          const start = match.index ?? 0;
+          return [
+            {
+              pattern,
+              required:
+                requiredBefore.test(turn.slice(0, start)) ||
+                requiredAfter.test(turn.slice(start + match[0].length)),
+            },
+          ];
+        }),
+      )
+      .find((matches) => matches.length > 0) ?? [];
+  const occasions = occasionTerms.filter((pattern) => turns.some((turn) => pattern.test(turn)));
+  return [...styles, ...occasions.map((pattern) => ({ pattern, required: false }))];
+}
+type Preferences = ReturnType<typeof shoppingPreferences>;
+
+export function preferenceMatches(product: AssistantProduct, pattern: RegExp) {
+  const evidence = [product.style, product.description]
+    .filter(Boolean)
+    .join(' ')
+    .replace(
+      /\bnot\s+(?:a\s+)?(?:formal|dressy|casual|sporty|classic|simple)\b|(?:غير|مو|مش)\s+(?:رسمي|يومي|رياضي|كلاسيكي|بسيط)[ةه]?/giu,
+      '',
+    );
+  return pattern.test(evidence);
+}
+
+export function requiredAttributes(attributes: string[], userText: string) {
+  return attributes.filter((attribute) => {
+    if ([...styleTerms, ...occasionTerms].some((pattern) => pattern.test(attribute))) return false;
+    const text = userText.toLowerCase();
+    const value = attribute.toLowerCase().trim();
+    const index = text.indexOf(value);
+    return (
+      value !== '' &&
+      index >= 0 &&
+      (requiredBefore.test(text.slice(0, index)) ||
+        requiredAfter.test(text.slice(index + value.length)))
+    );
+  });
+}
 function words(value: string, includeShort = false) {
   return value
     .toLowerCase()
@@ -49,12 +120,16 @@ export function rankCatalog(
   latest: string,
   requirements: AssistantResult['requirements'] = [],
   budget: number | null = null,
+  preferences: Preferences = [],
 ) {
   const preferred = new Set(requirements.map((item) => item.categoryId));
   const terms = new Set(
     words(relevance + ' ' + requirements.flatMap((item) => item.attributes).join(' ')),
   );
   const recent = new Set(words(latest));
+  if (/رجالي|\b(?:men|mens)\b/iu.test(latest)) recent.add('men');
+  if (/نسائي|\b(?:women|womens)\b/iu.test(latest)) recent.add('women');
+  if (/رسمي|\bformal\b/iu.test(latest)) recent.add('formal');
   const ranked = products
     .map((product) => {
       const category = product.category.name;
@@ -79,7 +154,11 @@ export function rankCatalog(
       );
       let score = preferred.has(product.categoryId) ? 80 : categoryRelevant ? 16 : 0;
       if (budget !== null && effectivePrice(product) > budget) score -= 100;
-      for (const word of attributes) if (terms.has(word)) score += recent.has(word) ? 4 : 1;
+      for (const { pattern } of preferences) if (preferenceMatches(product, pattern)) score += 24;
+      for (const word of attributes) {
+        if (recent.has(word)) score += 4;
+        else if (terms.has(word)) score++;
+      }
       return { product, score };
     })
     .sort((a, b) => b.score - a.score || a.product.id - b.product.id);
@@ -129,23 +208,31 @@ export function catalogContext(product: AssistantProduct) {
   };
 }
 export function validateSelection(
-  result: AssistantResult,
+  result: Pick<AssistantResult, 'mode' | 'productIds' | 'requirements'>,
   products: AssistantProduct[],
   budget: number | null,
   perItem: boolean,
-) {
-  if (result.mode === 'none') return result.productIds.length === 0 ? [] : null;
-  if (!result.productIds.length) return null;
+  categories: RequestedCategory[],
+): SelectionResult {
+  if (result.mode === 'none')
+    return result.productIds.length === 0 ? { selected: [] } : { reason: 'invalid-mode' };
+  if (!result.productIds.length) return { reason: 'invalid-mode' };
   const quantities = new Map<number, number>();
   for (const id of result.productIds) quantities.set(id, (quantities.get(id) ?? 0) + 1);
   const selected = [];
   for (const [id, quantity] of quantities) {
     const product = products.find((item) => item.id === id);
     if (!product || product.stock < quantity || (result.mode === 'alternatives' && quantity !== 1))
-      return null;
+      return { reason: 'unavailable' };
+    if (
+      result.mode === 'alternatives' &&
+      categories.length &&
+      !categories.some(({ id }) => id === product.categoryId)
+    )
+      return { reason: 'category' };
     const price = effectivePrice(product);
     if (budget !== null && (perItem || result.mode === 'alternatives') && price > budget)
-      return null;
+      return { reason: 'budget' };
     selected.push({ product, quantity, price });
   }
   if (result.mode === 'combination') {
@@ -154,7 +241,7 @@ export function validateSelection(
       !perItem &&
       selected.reduce((sum, item) => sum + item.price * item.quantity, 0) > budget
     )
-      return null;
+      return { reason: 'budget' };
     if (result.requirements.length) {
       // Assign units to requirements exactly once. At most four units are ever considered.
       const units = selected.flatMap(({ product, quantity }) =>
@@ -163,7 +250,7 @@ export function validateSelection(
       const required = result.requirements.flatMap((requirement) =>
         Array.from({ length: requirement.quantity }, () => requirement),
       );
-      if (units.length !== required.length) return null;
+      if (units.length !== required.length) return { reason: 'combination' };
       function matches(index: number, remaining: AssistantProduct[]): boolean {
         const rule = required[index];
         if (!rule) return remaining.length === 0;
@@ -176,6 +263,7 @@ export function validateSelection(
               product.color,
               product.style,
               product.gender,
+              product.description,
             ].join(' '),
           );
           return (
@@ -190,10 +278,66 @@ export function validateSelection(
           );
         });
       }
-      if (!matches(0, units)) return null;
+      if (!matches(0, units)) return { reason: 'combination' };
     }
   }
-  return selected;
+  return { selected };
+}
+
+export function affordableSelection(
+  products: AssistantProduct[],
+  categories: RequestedCategory[],
+  amount: number | null,
+  combination: boolean,
+  perItem: boolean,
+) {
+  const affordable = products.filter(
+    (product) => amount === null || effectivePrice(product) <= amount,
+  );
+  if (!combination || !categories.length) {
+    const options = affordable.filter(
+      (product) => !categories.length || categories.some(({ id }) => id === product.categoryId),
+    );
+    return options[0] ? [options[0].id] : null;
+  }
+
+  const slots = categories.flatMap(({ id, quantity }) =>
+    Array.from({ length: quantity ?? 1 }, () => id),
+  );
+  if (slots.length > 4) return null;
+  const cheapest = [...affordable].sort((a, b) => effectivePrice(a) - effectivePrice(b));
+  const stock = new Map(affordable.map((product) => [product.id, product.stock]));
+  const take = (product: AssistantProduct) =>
+    stock.set(product.id, (stock.get(product.id) ?? 0) - 1);
+  const restore = (product: AssistantProduct) =>
+    stock.set(product.id, (stock.get(product.id) ?? 0) + 1);
+  const minimumRemaining = (remaining: number[]) => {
+    const picked = remaining.map((categoryId) => {
+      const product = cheapest.find(
+        (item) => item.categoryId === categoryId && (stock.get(item.id) ?? 0) > 0,
+      );
+      if (product) take(product);
+      return product;
+    });
+    for (const product of picked) if (product) restore(product);
+    return picked.reduce((sum, product) => sum + (product ? effectivePrice(product) : Infinity), 0);
+  };
+  let remainingBudget = amount === null || perItem ? Infinity : amount;
+  const ids: number[] = [];
+  for (const [index, categoryId] of slots.entries()) {
+    const candidate = affordable.find((product) => {
+      if (product.categoryId !== categoryId || (stock.get(product.id) ?? 0) < 1) return false;
+      take(product);
+      const minimum = minimumRemaining(slots.slice(index + 1));
+      restore(product);
+      return minimum < Infinity && effectivePrice(product) + minimum <= remainingBudget;
+    });
+    if (!candidate) return null;
+    take(candidate);
+    remainingBudget -= effectivePrice(candidate);
+    ids.push(candidate.id);
+  }
+  return ids;
 }
 
 const explicitQuantities: Record<string, number> = {

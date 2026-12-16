@@ -728,7 +728,7 @@ Do not introduce analytics tables, application caches, scheduled jobs, or backgr
 
 #### B16 — AI Assistant
 
-**Status** Implemented — awaiting owner verification
+**Status** Implemented — automated and live provider checks passed
 
 **Objective** Recommend real products while keeping the store usable during provider failures.
 
@@ -767,8 +767,8 @@ Use a dedicated assistant service without RAG or additional AI frameworks.
 
 **Acceptance criteria**
 
-- [ ] Only validated available products appear. Private account data is excluded and provider failure leaves shopping functional.
-- [ ] The owner verifies a live Gemini request through the CYVA backend in Swagger, including an Arabic response and a recommendation grounded in the local catalog.
+- [x] Only validated available products appear. Private account data is excluded and provider failure leaves shopping functional.
+- [x] Live Gemini requests through CYVA passed with disposable catalog data, including Arabic budget follow-ups and occasion-based recommendations.
 
 **Local verification** Exercise Arabic and English, budget modes, out-of-stock recommendations, limits, timeouts, and provider failure.
 
@@ -778,7 +778,7 @@ Use a dedicated assistant service without RAG or additional AI frameworks.
 
 #### B17 — Backend Verification
 
-**Status** Implemented — awaiting owner verification
+**Status** Completed for the backend checkpoint — final project acceptance pending I01
 
 **Objective** Verify the backend before F01 starts.
 
@@ -810,7 +810,7 @@ Use Vitest and Supertest with an isolated SQLite test database.
 - TypeScript strict-mode compliance.
 - ESLint and production build.
 
-Use isolated provider fixtures for automated AI tests. A successful live request through the CYVA backend and owner acceptance remain pending before F01.
+Use isolated provider fixtures for automated AI tests. The backend checkpoint passed automated checks, live Gemini smoke tests, and an [architecture compliance review](BACKEND_ARCHITECTURE.md). The owner approved proceeding to F01 without another manual Swagger round. Final backend acceptance follows integrated frontend and end-to-end testing.
 
 Run verification continuously throughout the authorized backend phase. Track executed results and owner confirmation separately.
 
@@ -820,7 +820,7 @@ Do not begin frontend implementation until backend verification has passed.
 
 **Acceptance criteria**
 
-- [ ] All required backend checks pass and the owner confirms readiness for F01.
+- [x] The required backend checkpoint checks passed, and the owner authorized proceeding to F01.
 
 **Local verification** Run the configured Vitest/Supertest suite against isolated SQLite, strict typecheck, lint, and build. Reconcile Swagger with implemented behavior.
 
@@ -838,7 +838,7 @@ F01 starts after B17 passes. Every route consumes the actual backend through nat
 
 **Objective** Start the storefront development package.
 
-**Dependencies** Owner-verified B17.
+**Dependencies** Completed B17 backend checkpoint.
 
 **Scope and constraints**
 
@@ -1308,7 +1308,7 @@ Design references. [§4 Pages and Routing](DESIGN.md#4-pages-and-routing) · [§
 
 **Dependencies** B17 and F19.
 
-**Scope and constraints** The owner uses a clean local environment, an isolated database, essential seed data, and the opt-in demo dataset as appropriate. Comprehensive end-to-end testing remains pending in this phase. B16 and B17 require the initial live Gemini request through CYVA before F01. Run configured production builds and record reproducible manual checks. Include the assistant in end-to-end scenarios and use controlled provider failures to verify recovery.
+**Scope and constraints** The owner uses a clean local environment, an isolated database, essential seed data, and the opt-in demo dataset as appropriate. Comprehensive end-to-end testing and final backend acceptance remain pending in this phase. B16 and B17 recorded successful live Gemini checks on disposable fixtures. Run configured production builds and record reproducible manual checks. Include the assistant in end-to-end scenarios and use controlled provider failures to verify recovery.
 
 **Deliverables** A verification record with expected and observed outcomes, fix references, and sign-off.
 
@@ -1380,17 +1380,18 @@ The project owner handles Git. Its checkpoints are available to the owner after 
 
 ## 14. Implementation Progress Tracker
 
-B01 and B02 retain their owner-confirmed task statuses. The owner previously accepted the backend implementation phase. Final acceptance for the Gemini integration remains pending.
+B01 and B02 retain their owner-confirmed statuses. The backend implementation and structural refactor are complete for the frontend handoff. The owner authorized proceeding to F01 without another manual Swagger round.
 
-- **Manually verified by the owner** Local database migration, essential seeding, customer registration, customer login, administrator login, and Swagger functionality.
-- **Automated verification passed** Isolated migration and constraints, seed replay, seven backend integration tests, typecheck, lint, formatting, production build, and compiled health and Swagger checks.
-- **Gemini migration automated verification passed** All 13 backend tests on disposable SQLite, including controlled Gemini responses, plus strict typecheck, ESLint, formatting, and the production build.
-- **Pending before F01** Review and successful live Gemini request through the CYVA backend, then final owner acceptance. The owner’s standalone Gemini test generated Arabic successfully.
-- **Pending in I01** Comprehensive end-to-end testing.
+- **Implementation completed** Gemini migration, optional and structured budgets, conversational budget updates, and occasion-based ranking with strict catalog validation.
+- **Earlier owner verification** Local database migration, essential seeding, customer registration, customer and administrator login, and Swagger functionality.
+- **Automated checkpoint verification** All 43 backend tests passed on disposable SQLite. Schema validation, disposable migration and constraint checks, TypeScript, ESLint, formatting, production build, compiled startup, health, Swagger, and Git diff checks passed.
+- **Live provider verification** Three earlier English and Arabic occasion cases passed through CYVA. Two post-refactor cases passed through the compiled app using the configured Gemini provider and disposable catalog data. They covered a formal recommendation and an Arabic written budget update.
+- **Final architecture review for the checkpoint** Confirmed route and controller separation, middleware and schema organization, no static import cycles in source modules, unchanged route registrations, and an identical serialized OpenAPI definition. [Backend architecture](BACKEND_ARCHITECTURE.md)
+- **Pending** Frontend implementation, integrated frontend and end-to-end testing, and final acceptance.
 
 | Stage | Pending tasks |
 |---|---|
-| Backend | B16 integrated live Gemini verification → B17 final owner acceptance |
+| Backend | Checkpoint complete. Final acceptance follows I01. |
 | Frontend | F01 → F02 → F03 → F04 → F05 → F06 → F07 → F08 → F09 → F10 → F11 → F12 → F13 → F14 → F15 → F16 → F17 → F18 → F19 |
 | Integration | I01 |
 | Delivery | D01 |
