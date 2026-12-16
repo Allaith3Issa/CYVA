@@ -24,7 +24,7 @@
 
 CYVA is a luxury watches and accessories storefront based on a real store and built as a university semester project. Keep the implementation simple, readable, maintainable, and easy for the student to explain. The development window is at most seven days, including testing and documentation.
 
-Run the storefront and admin panel locally. The store works offline apart from the Groq-powered assistant. Display and store prices in new Syrian pounds (SYP) using integer amounts. The project denomination equates 1,000 old SYP to 10 new SYP. Use an English, left-to-right interface with automatic direction for Arabic and English chat messages.
+Run the storefront and admin panel locally. The store works offline apart from the Gemini-powered assistant. Display and store prices in new Syrian pounds (SYP) using integer amounts. The project denomination equates 1,000 old SYP to 10 new SYP. Use an English, left-to-right interface with automatic direction for Arabic and English chat messages.
 
 The role, pricing, visibility, checkout, and order rules in [CYVA Requirements](REQUIREMENTS.md) apply throughout this design. Public browsing is available to guests, customers, and administrators. Restrict cart, checkout, personal orders, and the assistant to authenticated customers on the backend. Apply order ownership checks to order details and confirmation. Restrict the administrative area to administrators and allow only ADMIN accounts to authenticate through the admin login.
 
@@ -1027,16 +1027,16 @@ Use automatic text direction for conversation messages.
 
 ### Backend Integration
 
-Use Groq through the backend only.
+Use Gemini through the backend only.
 
-The Groq API key must never be exposed to the frontend.
+The Gemini API key must never be exposed to the frontend.
 
 **Use environment variables**
 
-- GROQ_API_KEY.
-- GROQ_MODEL.
+- GEMINI_API_KEY.
+- GEMINI_MODEL.
 
-The final model will be selected during implementation.
+Use the official Google Gen AI SDK. The default model is `gemini-3.1-flash-lite`.
 
 Use the following backend sequence.
 
@@ -1044,11 +1044,11 @@ Use the following backend sequence.
 2. Validate message and history.
 3. Apply rate limits.
 4. Retrieve relevant active and available catalog products.
-5. Send the necessary catalog data and conversation context to Groq.
-6. Parse structured JSON output.
+5. Send the necessary catalog data and conversation context to Gemini.
+6. Validate structured JSON output with Zod.
 7. Validate recommended numeric product IDs.
 8. Retrieve current product information from the database.
-9. Validate availability, prices, and budget constraints.
+9. Validate availability, quantities, categories, prices, and budgets. Allow one corrective request within the deadline and provider limits.
 10. Return the message and verified product cards.
 
 The model must not have direct database access or mutation capabilities.
@@ -1071,7 +1071,7 @@ The model must not have direct database access or mutation capabilities.
 - ALTERNATIVES: each product must individually satisfy the budget.
 - COMBINATION: the combined total must satisfy the budget unless the customer explicitly specifies a per-item budget.
 
-Do not treat model-extracted budgets as independently verified user input. Clarify ambiguous budgets and validate explicit constraints against the conversation.
+Interpret the latest budget from the conversation, including changes or removal. Explicit structured fields take precedence. Clarify ambiguous amounts or currencies. Use verified product fields and a safe fallback when conversational claims cannot be grounded.
 
 Recommendation cards contain real product images, names, prices, categories, and links.
 
@@ -1081,16 +1081,14 @@ The assistant cannot add products to the cart or perform checkout.
 
 - Maximum message length: 1000 characters.
 - Maximum context: latest 12 messages.
-- Rate limit: 10 requests per minute per customer.
+- Rate limit of five requests per minute per customer. Global limits of 12 provider calls per rolling minute and 450 per Pacific calendar day, including corrective attempts.
 - Maximum one concurrent request per customer.
 - Request timeout: 30 seconds.
 - Maximum four recommended products per response.
 
-These are initial configuration values and must be validated during implementation.
+Use in-memory limits for a single server process. Restarting resets counters. The application cannot count external API usage. Daily provider limits reset at midnight Pacific Time, including daylight saving.
 
-Use simple in-memory rate limiting suitable for local operation.
-
-Do not intentionally send account names, email addresses, password hashes, JWTs, or other authentication data to Groq.
+Do not intentionally send account names, email addresses, password hashes, JWTs, or other authentication data to Gemini.
 
 Clearly inform users that the assistant uses an external AI service and that they should not share sensitive information in messages.
 
@@ -1400,5 +1398,5 @@ Open order details from the dashboard or customer directory. For a confirmed ord
 
 - Finalize Prisma and SQLite configuration and the exact canonical serialization used for the approved SHA-256 fingerprint.
 - During backend implementation, define the remaining response shapes for checkout price acknowledgement, updated totals, and product version conflicts.
-- Select the Groq model and validate the approved initial limits during implementation.
+- Verify a live Gemini request through the backend before starting frontend implementation.
 - Use the actual CYVA logo, photography, contact details, and social links when supplied.

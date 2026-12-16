@@ -20,6 +20,22 @@ const serverEnvironmentSchema = z.object({
 
 const databaseUrlSchema = z.string().regex(/^file:[^?#\r\n]+$/);
 
+const geminiEnvironmentSchema = z.object({
+  GEMINI_API_KEY: z.string().trim().min(1),
+  GEMINI_MODEL: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9._-]+$/)
+    .default('gemini-3.1-flash-lite'),
+});
+
+export function readGeminiEnvironment() {
+  return geminiEnvironmentSchema.safeParse({
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    GEMINI_MODEL: process.env.GEMINI_MODEL?.trim() || undefined,
+  });
+}
+
 export function readServerEnvironment() {
   return serverEnvironmentSchema.safeParse(process.env);
 }

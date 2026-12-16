@@ -6,7 +6,7 @@ CYVA is a local-first luxury watches and accessories store for a real store owne
 
 ## 2. Development Objectives
 
-Deliver a complete, verifiable customer and administrator experience. Keep tasks small enough for local review, and keep the implementation readable enough for a student to explain and extend. Preserve the approved MVP, including backend authorization, real stock accounting, historical order integrity, and graceful degradation when Groq is unavailable.
+Deliver a complete, verifiable customer and administrator experience. Keep tasks small enough for local review, and keep the implementation readable enough for a student to explain and extend. Preserve the approved MVP, including backend authorization, real stock accounting, historical order integrity, and graceful degradation when Gemini is unavailable.
 
 ## 3. Development Methodology
 
@@ -23,7 +23,7 @@ Build the API code-first. Define exact routes, payloads, validation, authorizati
 
 | Area | Approved tools |
 |---|---|
-| Backend | Node.js LTS, Express.js, strict TypeScript, SQLite, Prisma ORM, Prisma Migrate, Zod, JWT, bcrypt, HttpOnly cookie authentication, Helmet, Express Rate Limit, Multer, Sharp, Groq API, Swagger/OpenAPI, Vitest, Supertest, ESLint, Prettier |
+| Backend | Node.js LTS, Express.js, strict TypeScript, SQLite, Prisma ORM, Prisma Migrate, Zod, JWT, bcrypt, HttpOnly cookie authentication, Helmet, Express Rate Limit, Multer, Sharp, Gemini API, Swagger/OpenAPI, Vitest, Supertest, ESLint, Prettier |
 | Frontend | React, Vite, strict TypeScript, React Router, React Context API, Native Fetch API, CSS and CSS variables, Motion (Framer Motion), Lucide React, Recharts, React Hot Toast |
 
 ## 5. Architectural Principles
@@ -728,7 +728,7 @@ Do not introduce analytics tables, application caches, scheduled jobs, or backgr
 
 #### B16 — AI Assistant
 
-**Status** Implemented — backend phase accepted by owner
+**Status** Implemented — awaiting owner verification
 
 **Objective** Recommend real products while keeping the store usable during provider failures.
 
@@ -740,19 +740,19 @@ Implement CYVA Style Concierge through `POST /api/assistant/chat`.
 
 **Requirements**
 
-- Groq API integration.
+- Official Google Gen AI SDK integration with `gemini-3.1-flash-lite` as the default.
 - Environment-provided API key and model configuration.
 - CUSTOMER-only access.
 - Arabic and English responses.
 - Maximum message length of 1000 characters.
 - Maximum conversation context of 12 recent messages.
-- Rate limit of 10 requests per minute per user.
+- Five incoming requests per minute per customer. Globally, allow 12 actual Gemini calls per rolling minute and 450 per Pacific calendar day, including one possible correction.
 - Maximum one concurrent request per user.
-- Provider timeout of 30 seconds.
+- Overall timeout of 30 seconds.
 - Maximum four recommended products.
-- Structured AI response validation.
+- Validate Gemini structured JSON with Zod. Support conversations without recommendations and interpret budget changes across turns. Let explicit structured inputs take precedence and clarify ambiguous budgets.
 - Recommend real, active, in-stock products only.
-- Validate product IDs, current prices, and budget constraints.
+- Recheck product IDs, stock, and current effective prices after model output. Validate the entire combination against requested categories and quantities and calculate totals on the backend.
 - Distinguish alternative recommendations from combined-product recommendations.
 - Enforce combined budgets unless the customer explicitly specifies a per-item budget.
 - Do not allow the AI to modify the database, cart, or orders.
@@ -763,11 +763,12 @@ Implement CYVA Style Concierge through `POST /api/assistant/chat`.
 
 Use a dedicated assistant service without RAG or additional AI frameworks.
 
-**Deliverables** Groq assistant service, validation, and provider test fixtures.
+**Deliverables** Gemini assistant service, validation, and provider test fixtures.
 
 **Acceptance criteria**
 
 - [ ] Only validated available products appear. Private account data is excluded and provider failure leaves shopping functional.
+- [ ] The owner verifies a live Gemini request through the CYVA backend in Swagger, including an Arabic response and a recommendation grounded in the local catalog.
 
 **Local verification** Exercise Arabic and English, budget modes, out-of-stock recommendations, limits, timeouts, and provider failure.
 
@@ -777,7 +778,7 @@ Use a dedicated assistant service without RAG or additional AI frameworks.
 
 #### B17 — Backend Verification
 
-**Status** Implemented — backend phase accepted by owner
+**Status** Implemented — awaiting owner verification
 
 **Objective** Verify the backend before F01 starts.
 
@@ -809,7 +810,7 @@ Use Vitest and Supertest with an isolated SQLite test database.
 - TypeScript strict-mode compliance.
 - ESLint and production build.
 
-Use isolated provider fixtures for automated AI tests. Live Groq verification is pending in I01.
+Use isolated provider fixtures for automated AI tests. A successful live request through the CYVA backend and owner acceptance remain pending before F01.
 
 Run verification continuously throughout the authorized backend phase. Track executed results and owner confirmation separately.
 
@@ -1307,7 +1308,7 @@ Design references. [§4 Pages and Routing](DESIGN.md#4-pages-and-routing) · [§
 
 **Dependencies** B17 and F19.
 
-**Scope and constraints** The owner uses a clean local environment, an isolated database, essential seed data, and the opt-in demo dataset as appropriate. Comprehensive end-to-end testing and live Groq verification are pending in this phase. Run configured production builds and record reproducible manual checks. Use configured Groq credentials for the live check and controlled provider failures to verify recovery.
+**Scope and constraints** The owner uses a clean local environment, an isolated database, essential seed data, and the opt-in demo dataset as appropriate. Comprehensive end-to-end testing remains pending in this phase. B16 and B17 require the initial live Gemini request through CYVA before F01. Run configured production builds and record reproducible manual checks. Include the assistant in end-to-end scenarios and use controlled provider failures to verify recovery.
 
 **Deliverables** A verification record with expected and observed outcomes, fix references, and sign-off.
 
@@ -1341,7 +1342,7 @@ Design references. [§4 Pages and Routing](DESIGN.md#4-pages-and-routing) · [§
 
 **Dependencies** I01.
 
-**Scope and constraints** Complete deferred Task 06 here. Prepare the final README from the verified implementation, covering prerequisites, environment variable descriptions, installation, migrations, essential and demo seeding, demo accounts, development and build commands, and Swagger access. Explain the client/server architecture, database relationships, cookie authentication and role checks, checkout transaction and idempotency, and Groq integration. Document known limitations and approved future improvements. Prepare a student-friendly study and presentation guide covering setup, key tradeoffs, and a customer/admin demonstration.
+**Scope and constraints** Complete deferred Task 06 here. Prepare the final README from the verified implementation, covering prerequisites, environment variable descriptions, installation, migrations, essential and demo seeding, demo accounts, development and build commands, and Swagger access. Explain the client/server architecture, database relationships, cookie authentication and role checks, checkout transaction and idempotency, and Gemini integration. Document known limitations and approved future improvements. Prepare a student-friendly study and presentation guide covering setup, key tradeoffs, and a customer/admin demonstration.
 
 **Deliverables** Final README, current Swagger/OpenAPI, and study and presentation material.
 
@@ -1379,15 +1380,17 @@ The project owner handles Git. Its checkpoints are available to the owner after 
 
 ## 14. Implementation Progress Tracker
 
-The owner accepted the backend implementation phase. B01 and B02 retain their owner-confirmed task statuses.
+B01 and B02 retain their owner-confirmed task statuses. The owner previously accepted the backend implementation phase. Final acceptance for the Gemini integration remains pending.
 
 - **Manually verified by the owner** Local database migration, essential seeding, customer registration, customer login, administrator login, and Swagger functionality.
 - **Automated verification passed** Isolated migration and constraints, seed replay, seven backend integration tests, typecheck, lint, formatting, production build, and compiled health and Swagger checks.
-- **Pending in I01** Live Groq verification and comprehensive end-to-end testing. Manual acceptance covers the flows listed above.
+- **Gemini migration automated verification passed** All 13 backend tests on disposable SQLite, including controlled Gemini responses, plus strict typecheck, ESLint, formatting, and the production build.
+- **Pending before F01** Review and successful live Gemini request through the CYVA backend, then final owner acceptance. The owner’s standalone Gemini test generated Arabic successfully.
+- **Pending in I01** Comprehensive end-to-end testing.
 
 | Stage | Pending tasks |
 |---|---|
-| Backend | Phase accepted by the owner |
+| Backend | B16 integrated live Gemini verification → B17 final owner acceptance |
 | Frontend | F01 → F02 → F03 → F04 → F05 → F06 → F07 → F08 → F09 → F10 → F11 → F12 → F13 → F14 → F15 → F16 → F17 → F18 → F19 |
 | Integration | I01 |
 | Delivery | D01 |
@@ -1405,4 +1408,4 @@ Frontend implementation remains a separate phase. F01–F19 remain pending.
 | Checkout recovery | Preserve reviewed request and customer identity with the pending key. Reuse it only for the same logical attempt after an uncertain response. Clear or replace pending state as appropriate after a definitive outcome or customer change. Business conflicts require explicit review. |
 | Cookie and proxy behavior | Verify local same-origin cookie delivery, state-changing origin checks, docs and upload access under Helmet, and the HTTPS Secure flag when applicable. Verify the approved thresholds in B05. |
 | Images and seeding | Verify licensed fixtures, cleanup behavior across file and database operations, and isolation of optional demo data. Historical references limit file deletion. |
-| AI and schedule | Choose the Groq model through environment configuration during B16. Preserve a working store when the service fails. The owner reviews schedule changes before reducing any approved scope. |
+| AI and schedule | Default to `gemini-3.1-flash-lite` and configure overrides through the backend environment. Preserve a working store when the service fails. The owner reviews schedule changes before reducing any approved scope. |

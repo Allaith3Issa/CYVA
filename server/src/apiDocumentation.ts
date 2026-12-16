@@ -432,45 +432,78 @@ document(
   }),
   { params: [parameter('days', { ...integer, enum: [7, 30, 90] })] },
 );
+const assistantChatInput = object(
+  {
+    message: { ...string, minLength: 1, maxLength: 1000 },
+    history: {
+      ...array(
+        object(
+          {
+            role: { ...string, enum: ['user', 'assistant'] },
+            content: { ...string, minLength: 1, maxLength: 1000 },
+          },
+          ['role', 'content'],
+        ),
+      ),
+      maxItems: 12,
+    },
+    budget: {
+      ...integer,
+      minimum: 1,
+      maximum: 2147483647,
+      nullable: true,
+      description:
+        'Explicit SYP budget. Null clears an earlier budget. Omit to use conversation context.',
+    },
+    budgetMode: { ...string, enum: ['combined', 'per-item'] },
+  },
+  ['message'],
+);
 document(
   'post',
   '/assistant/chat',
-  'Get catalog-grounded recommendations',
+  'Chat with the Gemini shopping assistant or request catalog recommendations',
   'CUSTOMER',
   200,
   object({
     message: string,
-    mode: { ...string, enum: ['alternatives', 'combination'] },
+    mode: { ...string, enum: ['none', 'alternatives', 'combination'] },
     products: array(
       object({
         id: integer,
         name: string,
         price: integer,
         category: string,
-        imageUrl: string,
+        imageUrl: { ...string, nullable: true },
         productUrl: string,
+        quantity: { ...integer, description: 'Included for combinations.' },
       }),
     ),
-    combinedTotal: integer,
+    combinedTotal: { ...integer, description: 'Current total in SYP, included for combinations.' },
   }),
   {
-    body: object(
-      {
-        message: { ...string, maxLength: 1000 },
-        history: {
-          ...array(
-            object({ role: { ...string, enum: ['user', 'assistant'] }, content: string }, [
-              'role',
-              'content',
-            ]),
-          ),
-          maxItems: 12,
+    content: {
+      'application/json': {
+        schema: assistantChatInput,
+        examples: {
+          arabicGreeting: { value: { message: 'مرحبا' } },
+          combinedBudget: { value: { message: 'بدي ساعة وقلادة سوا بـ 500 ليرة' } },
+          followUp: {
+            value: {
+              message: 'Actually, increase my budget to 700 SYP.',
+              history: [{ role: 'user', content: 'A watch and necklace together under 500 SYP.' }],
+            },
+          },
+          perItemBudget: {
+            value: {
+              message: 'بدي ساعة وقلادة، كل قطعة ما تتجاوز 300',
+              budget: 300,
+              budgetMode: 'per-item',
+            },
+          },
         },
-        budget: integer,
-        budgetMode: { ...string, enum: ['combined', 'per-item'] },
       },
-      ['message'],
-    ),
+    },
   },
 );
 

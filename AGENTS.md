@@ -125,7 +125,7 @@ Use the reference repository for structure, organization, simplicity, and naming
 
 - Use Multer and Sharp according to the roadmap limits. Validate decoded content, optimize files to WebP, generate server-controlled names, prevent path traversal and unauthorized uploads, and store files locally. Store relative keys and approved metadata in SQLite. Keep binaries outside the database.
 - Clean up new files when their database operation fails. Remove replaced files only after successful database changes and checks for remaining references. Preserve files referenced by historical orders. Keep external storage and storage abstraction frameworks outside scope.
-- Run the CYVA Style Concierge through Groq on the backend, with credentials in environment variables. Recommend only verified active, in-stock products. Validate IDs, current prices, and budgets. Keep recommendations read-only, conversations transient, and private account information and credentials out of provider requests. Handle provider failures without interrupting shopping.
+- Run the CYVA Style Concierge through Gemini on the backend using the official Google Gen AI SDK, with credentials in environment variables. Recommend only verified active, in-stock products. Validate IDs, current prices, and budgets. Keep recommendations read-only, conversations transient, and private account information and credentials out of provider requests. Handle provider failures without interrupting shopping. Enforce the assistant limits in the roadmap and keep integrated live verification separate from controlled provider tests.
 - Keep LangChain, RAG, vector databases, custom model training, and autonomous agents outside the app.
 
 ## Dependencies, environment, and secrets

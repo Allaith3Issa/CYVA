@@ -50,7 +50,7 @@
 
 ### AI
 
-- Groq API.
+- Gemini API.
 
 ### Development tools
 
@@ -329,10 +329,10 @@ Do not create unnecessary standalone admin pages.
 
 ## 9. AI Shopping Assistant
 
-- Use Groq API.
+- Use Gemini API.
 - Floating chat widget within the customer-facing store layout.
 - Available only to authenticated customers.
-- Support Arabic and English based on the customer's message.
+- Support English and Arabic, including Syrian colloquial Arabic. Handle greetings, follow-ups, comparisons, explanations, clarifications, and polite redirection without requiring recommendations in every reply.
 - Keep conversation state during client-side navigation.
 - Clear conversations on page refresh or logout.
 - Do not persist chat history in the database.
@@ -352,13 +352,13 @@ Do not create unnecessary standalone admin pages.
 - Use current effective prices, including discounts, when calculating recommendations.
 - Validate recommended product IDs against the database.
 - For a coordinated product combination, treat the specified budget as the maximum combined price of all recommended products. Apply a per-item budget only when the customer explicitly requests one.
-- Validate prices and budget constraints on the backend before returning recommendations.
+- Interpret natural-language budgets across turns, including changes and removal. Explicit structured inputs take precedence. Clarify ambiguous amounts or currencies. Validate prices, stock, categories, quantities, and budgets on the backend before returning recommendations.
 - Display recommended product cards with links to product details.
 - Never invent products or prices.
 - Restrict conversations to shopping and CYVA-related topics.
 - The assistant must not execute purchases or modify database records.
-- Store the Groq API key exclusively in backend environment variables.
-- Apply simple per-user rate limiting.
+- Store the Gemini API key exclusively in backend environment variables.
+- Allow five requests per minute and one concurrent operation per customer. Cap provider calls, including corrections, at 12 per minute and 450 per Pacific calendar day. Apply a 30-second overall timeout.
 - Handle provider failures and free-tier limits gracefully.
 - AI unavailability must not prevent normal store functionality.
 
@@ -395,7 +395,7 @@ Do not use Redux or Zustand.
 - Lazy loading for product images.
 - Appropriate database indexes.
 - Avoid unnecessary requests and queries.
-- Send only necessary product information to Groq.
+- Send only necessary product information to Gemini.
 
 ### User experience
 

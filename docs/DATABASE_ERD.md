@@ -779,7 +779,7 @@ The following settings and limits are planned for local operation.
 - Retry only appropriate transient database conflicts.
 - Do not retry business validation errors.
 - Keep transactions short.
-- Do not execute Groq API requests inside database transactions.
+- Do not execute Gemini API requests inside database transactions.
 - Do not process images inside database transactions.
 - SQLite serializes writers, so the design uses conditional updates without relying on PostgreSQL-style row locks.
 
@@ -1148,4 +1148,4 @@ The [development workflow](REQUIREMENTS.md#13-development-workflow) uses backend
 - Verify WAL, the five-second busy timeout, transaction isolation, transient error classification, and bounded retry options against the chosen driver. PostgreSQL concurrency behavior would require separate review.
 - Define the exact canonical representation for the approved SHA-256 checkout fingerprint.
 - During backend implementation, define remaining API routes and payloads, including price acknowledgement, current totals on checkout conflict, and expected product versions and conflict responses. Administrator login uses `POST /api/auth/admin/login`.
-- Validate the planned image processing targets, filesystem failure recovery, authorization checks, demo seed assets and isolation, and the local test plan during implementation. Groq model selection remains outside this database design.
+- Validate the planned image processing targets, filesystem failure recovery, authorization checks, demo seed assets and isolation, and the local test plan during implementation. Gemini provider configuration remains outside this database design.
