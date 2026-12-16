@@ -10,14 +10,12 @@ Deliver a complete, verifiable customer and administrator experience. Keep tasks
 
 ## 3. Development Methodology
 
-1. Complete planning and documentation.
-2. Extend the existing backend scaffold.
-3. Implement the entire backend.
-4. Verify the backend and obtain the owner’s local sign-off at B17.
-5. Extend the existing frontend scaffold after backend verification.
-6. Implement the frontend against the real backend.
-7. Verify the complete system.
-8. Finalize documentation and deliver the project.
+1. **Complete Backend Implementation**. Follow the backend dependency order through B17 and run verification continuously.
+2. **Complete Frontend Implementation**. Start after backend verification and use the real API throughout.
+3. **Integration Testing and Bug Fixing**. Verify the complete system.
+4. **Final Documentation and Delivery**. Finish the README and delivery work from the implemented project.
+
+The approved phase continues across individual roadmap tasks. Automated results and owner confirmation are recorded separately. Destructive resets, deletion of existing data, major dependency upgrades, requirement or architecture changes, and Git mutations require owner approval.
 
 Build the API code-first. Define exact routes, payloads, validation, authorization, and error responses alongside implementation, honoring routes already specified in this roadmap. Maintain Swagger/OpenAPI with each endpoint and verify it before the frontend starts. Use isolated test data and external-provider fixtures for automated tests. Frontend work uses the real API and seeded SQLite data. A separate API contract document, mock API phase, and parallel frontend/backend development are outside this workflow.
 
@@ -47,7 +45,7 @@ Build the API code-first. Define exact routes, payloads, validation, authorizati
 | Task 06 — README.md | Deferred to D01. Prepare the final README from the completed implementation. |
 | Backend, client, integration, and delivery | Pending |
 
-**Planning readiness** The Express and React packages are already scaffolded and tracked. B01 and F01 extend those packages and remain pending until the owner verifies their acceptance criteria. The README deferral does not block B01.
+**Planning readiness** Express and React are already scaffolded and tracked. B01 is owner-confirmed. F01 starts after backend verification. The README deferral does not block implementation.
 
 ## 7. Backend Development Roadmap
 
@@ -119,7 +117,7 @@ Every endpoint milestone includes working authorization, validation, error behav
 
 #### B03 — Database Migration and Constraints
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Enforce data integrity in SQLite.
 
@@ -147,7 +145,7 @@ Every endpoint milestone includes working authorization, validation, error behav
 
 #### B04.1 — Essential Seed
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Make a blank local database usable.
 
@@ -176,7 +174,7 @@ Every endpoint milestone includes working authorization, validation, error behav
 
 #### B05 — Authentication and Authorization
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Authenticate customers and administrators with same-origin cookies.
 
@@ -227,7 +225,7 @@ Every endpoint milestone includes working authorization, validation, error behav
 
 #### B07 — Image Storage and Processing
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Prepare safe, reusable image processing for management routes.
 
@@ -267,7 +265,7 @@ Execute this task before category and product management.
 
 #### B06 — Categories Management
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Manage the categories that drive navigation.
 
@@ -297,7 +295,7 @@ Execute this task before category and product management.
 
 #### B08 — Products Management
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Manage products and protect inventory changes from stale writes.
 
@@ -332,7 +330,7 @@ Execute this task before category and product management.
 
 #### B04.2A — Demo Catalog and Customers Seed
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Prepare optional local catalog and customer fixtures.
 
@@ -383,7 +381,7 @@ Make the seed optional and idempotent without overwriting existing records.
 
 #### B09 — Public Catalog
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Serve the public storefront catalog.
 
@@ -429,7 +427,7 @@ Reuse the listing endpoint for featured products, new arrivals, and live search.
 
 #### B10 — Shopping Cart
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Persist customer purchase intent and reviewed prices.
 
@@ -470,7 +468,7 @@ Implement persistent customer-only cart management.
 
 #### B11 — Checkout and Idempotency
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Place a simulated order exactly once and protect inventory.
 
@@ -522,7 +520,7 @@ Never store authentication tokens in sessionStorage.
 
 #### B12 — Customer Orders
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Expose a customer’s historical order information.
 
@@ -562,7 +560,7 @@ Never store authentication tokens in sessionStorage.
 
 #### B13 — Admin Orders Management
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Let administrators safely complete or cancel orders.
 
@@ -606,7 +604,7 @@ Use a dedicated orders service for status transition business logic.
 
 #### B04.2B — Demo Orders Seed
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Finish the repeatable demo dataset with historical orders.
 
@@ -652,7 +650,7 @@ The final `npm run db:seed:demo` command must support the complete demo dataset.
 
 #### B14 — Admin Customers Management
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Give administrators a read-only customer directory.
 
@@ -689,7 +687,7 @@ Do not implement account editing, deletion, suspension, role changes, or passwor
 
 #### B15 — Dashboard and Analytics
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Expose operational statistics for the admin dashboard.
 
@@ -730,7 +728,7 @@ Do not introduce analytics tables, application caches, scheduled jobs, or backgr
 
 #### B16 — AI Assistant
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Recommend real products while keeping the store usable during provider failures.
 
@@ -779,7 +777,7 @@ Use a dedicated assistant service without RAG or additional AI frameworks.
 
 #### B17 — Backend Verification
 
-**Status** Pending
+**Status** Implemented — backend phase accepted by owner
 
 **Objective** Verify the backend before F01 starts.
 
@@ -811,9 +809,9 @@ Use Vitest and Supertest with an isolated SQLite test database.
 - TypeScript strict-mode compliance.
 - ESLint and production build.
 
-Use isolated provider fixtures for automated AI tests and a separate optional live Groq connectivity check.
+Use isolated provider fixtures for automated AI tests. Live Groq verification is pending in I01.
 
-The project owner will execute verification commands locally.
+Run verification continuously throughout the authorized backend phase. Track executed results and owner confirmation separately.
 
 Do not begin frontend implementation until backend verification has passed.
 
@@ -1309,7 +1307,7 @@ Design references. [§4 Pages and Routing](DESIGN.md#4-pages-and-routing) · [§
 
 **Dependencies** B17 and F19.
 
-**Scope and constraints** The owner uses a clean local environment, an isolated database, essential seed data, and the opt-in demo dataset as appropriate. Run configured production builds and record reproducible manual checks. Reserve the live Groq check for configured credentials and use controlled provider failures to verify recovery.
+**Scope and constraints** The owner uses a clean local environment, an isolated database, essential seed data, and the opt-in demo dataset as appropriate. Comprehensive end-to-end testing and live Groq verification are pending in this phase. Run configured production builds and record reproducible manual checks. Use configured Groq credentials for the live check and controlled provider failures to verify recovery.
 
 **Deliverables** A verification record with expected and observed outcomes, fix references, and sign-off.
 
@@ -1369,7 +1367,7 @@ This is an ambitious estimate. Preserve the verification gate and prioritize cor
 
 ## 12. Git Workflow and Checkpoints
 
-The project owner handles Git. After a task passes local verification, review its diff and use its suggested Conventional Commit message for the checkpoint. Update the tracker only when the owner has verified the task. Keep environment secrets, runtime uploads, and local SQLite artifacts out of version control.
+The project owner handles Git. Its checkpoints are available to the owner after review. Record implementation and automated verification as they occur, and reserve owner-confirmed status for explicit confirmation. Keep environment secrets, runtime uploads, and local SQLite artifacts out of version control.
 
 ## 13. Definition of Done
 
@@ -1381,16 +1379,20 @@ The project owner handles Git. After a task passes local verification, review it
 
 ## 14. Implementation Progress Tracker
 
-Every implementation task starts pending. Tasks are listed in execution order.
+The owner accepted the backend implementation phase. B01 and B02 retain their owner-confirmed task statuses.
+
+- **Manually verified by the owner** Local database migration, essential seeding, customer registration, customer login, administrator login, and Swagger functionality.
+- **Automated verification passed** Isolated migration and constraints, seed replay, seven backend integration tests, typecheck, lint, formatting, production build, and compiled health and Swagger checks.
+- **Pending in I01** Live Groq verification and comprehensive end-to-end testing. Manual acceptance covers the flows listed above.
 
 | Stage | Pending tasks |
 |---|---|
-| Backend | B03 → B04.1 → B05 → B07 → B06 → B08 → B04.2A → B09 → B10 → B11 → B12 → B13 → B04.2B → B14 → B15 → B16 → B17 |
+| Backend | Phase accepted by the owner |
 | Frontend | F01 → F02 → F03 → F04 → F05 → F06 → F07 → F08 → F09 → F10 → F11 → F12 → F13 → F14 → F15 → F16 → F17 → F18 → F19 |
 | Integration | I01 |
 | Delivery | D01 |
 
-B01 and B02 are owner-verified. **B03 — Database Migration and Constraints** is the next pending task.
+Frontend implementation remains a separate phase. F01–F19 remain pending.
 
 ## 15. Risks and Implementation Considerations
 

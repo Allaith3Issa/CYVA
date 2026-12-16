@@ -1,3 +1,5 @@
+import { apiComponents, apiPaths } from './apiDocumentation.js';
+
 export const openApi = {
   openapi: '3.0.3',
   info: {
@@ -6,7 +8,9 @@ export const openApi = {
     description: 'The API for the CYVA storefront and administration.',
   },
   servers: [{ url: '/api' }],
+  components: apiComponents,
   paths: {
+    ...apiPaths,
     '/health': {
       get: {
         summary: 'Check whether the API is running',

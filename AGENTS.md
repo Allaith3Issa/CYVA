@@ -10,14 +10,14 @@ Follow the roadmap with the owner-approved scaffold state and authentication lim
 
 ## Current scaffold and task status
 
-Both independent npm packages were scaffolded by the owner and are present in Git. **B01 and F01 are pending.** Package manifests, lockfiles, and local package metadata establish the current dependency baseline. Generated configuration and installed tools still require task-level verification.
+Both independent npm packages were scaffolded by the owner and are present in Git. **B01 and B02 are owner-confirmed.** Package manifests, lockfiles, and local package metadata establish the current dependency baseline.
 
 | Package | Observed baseline | Pending work |
 |---|---|---|
 | Server | Express 5.3.0, TypeScript 5.9.3, tsx 4.23.15, ESLint 10.17.0, typescript-eslint 8.75.0, Prettier 3.10.2, and eslint-config-prettier 10.2.0. Strict TypeScript is enabled. | B01 extends the scaffold. Review the existing TypeScript, ESLint, Prettier, and npm scripts. The current test script is a placeholder. |
 | Client | React and React DOM 19.3.1, Vite 8.4.2, TypeScript 6.0.3, ESLint 10.17.0, and typescript-eslint 8.75.0. Vite and ESLint configs and development, build, lint, and preview scripts already exist. | F01 extends the scaffold after B17. Review strict TypeScript for the app and tooling, lint and build configuration, and the missing Vite proxies. |
 
-Extend the existing packages during B01 and F01. Complete B01 first. Start F01 only after B17 passes and the owner confirms backend verification. Task 06 README work is deferred to D01 and does not block B01. At D01, document the completed implementation.
+Extend the existing client package when F01 starts after backend verification. Task 06 README work is deferred to D01. At D01, document the completed implementation.
 
 ## Workflow for each task
 
@@ -31,7 +31,7 @@ Use Backend-First, Code-First API development. Implement and verify the backend 
 6. Review the resulting code and diff.
 7. Provide exact local verification commands, expected results, and manual procedures as applicable.
 8. Report changes, verification status, limitations, and unresolved issues.
-9. Stop and wait for owner feedback before starting another task.
+9. Continue through the authorized phase in dependency order. Use roadmap tasks as implementation checklists and report at the end of the phase.
 
 Report blockers without bypassing requirements. Keep unrelated refactoring, future milestones, and new pages, services, tables, or layers outside the current task.
 
@@ -137,10 +137,10 @@ Use the reference repository for structure, organization, simplicity, and naming
 ## Testing, verification, and Git
 
 - Use Vitest and Supertest for backend tests. Use isolated SQLite databases and upload directories. Add relevant automated coverage alongside sensitive features. Keep destructive tests away from the development database.
-- The owner runs application verification locally. Unless the owner explicitly requests execution, leave tests, dev servers, builds, lint, migrations, seeds, and resets to the owner. Prepare migration files, tests, and verification scripts when the current task calls for them.
+- Within the authorized phase, agents may install approved dependencies, generate Prisma Client, apply non-destructive migrations, seed approved data, run servers and verification, and fix failures. Verify the resolved database path and migration state before migrating or seeding the normal development database. Use disposable databases for destructive tests.
 - Distinguish code review from executed checks. Report a pass only when an actual result is available. Mark a roadmap task verified only after the owner confirms successful local verification.
 - The owner controls Git. Agents may inspect Git read-only. Leave commits, pushes, merges, resets, discarding changes, and history rewrites to the owner. Obtain permission before creating or switching branches. Preserve existing user changes.
-- After each implementation task, include changed files, exact verification commands and expected results, and a suggested Conventional Commit message. Wait for owner feedback.
+- Report changed files, executed checks and their results, remaining verification, and a suggested Conventional Commit message when the authorized phase is complete.
 
 ## Mandatory task completion report
 
@@ -161,4 +161,4 @@ Use the applicable verification state. **Pending**, **Implemented — awaiting o
 13. Suggested Conventional Commit message.
 14. Confirmation that no unrelated task was implemented.
 
-Stop after the report and wait for the owner’s feedback.
+The four phases are Complete Backend Implementation, Complete Frontend Implementation, Integration Testing and Bug Fixing, and Final Documentation and Delivery. Preserve roadmap dependencies. Destructive resets, deletion of existing databases or user data, major dependency upgrades, changes to approved architecture or requirements, and Git commits, pushes, or branch changes require explicit owner approval.
