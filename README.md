@@ -1,7 +1,7 @@
 # CYVA
 Luxury watches and accessories store with the CYVA Style Concierge.
 
-See the [backend architecture](docs/BACKEND_ARCHITECTURE.md) for the source tree, request flow, and coding conventions. The [roadmap](docs/ROADMAP.md#14-implementation-progress-tracker) records checkpoint verification and remaining integration work.
+See the [frontend architecture](docs/FRONTEND_ARCHITECTURE.md) and [backend architecture](docs/BACKEND_ARCHITECTURE.md) for the approved source trees, responsibilities, and coding conventions. The [roadmap](docs/ROADMAP.md#14-implementation-progress-tracker) records checkpoint verification and remaining work.
 
 ## Run the Gemini assistant locally
 

@@ -842,7 +842,7 @@ F01 starts after B17 passes. Every route consumes the actual backend through nat
 
 **Scope and constraints**
 
-Extend the existing client scaffold. Review its dependencies, lockfile, scripts and configuration before installing packages. Complete strict TypeScript and proxy `/api` and `/uploads` through Vite. Use relative API and image URLs and check real health and image responses over the frontend origin.
+Extend the existing client scaffold using the [approved frontend architecture](FRONTEND_ARCHITECTURE.md). Review its dependencies, lockfile, scripts and configuration before installing packages. Explicitly enable strict TypeScript for the app and tooling, configure Prettier and standalone verification scripts, and proxy `/api` and `/uploads` through Vite. Replace the Vite starter shell and boilerplate with the CYVA shell. Use relative API and image URLs and check real health and image responses over the frontend origin. Install approved dependencies when their roadmap tasks require them.
 
 Design references. [§3 Frontend Technology Stack](DESIGN.md#3-frontend-technology-stack) · [§14 Project Structure and Coding Conventions](DESIGN.md#14-project-structure-and-coding-conventions).
 
@@ -850,7 +850,7 @@ Design references. [§3 Frontend Technology Stack](DESIGN.md#3-frontend-technolo
 
 **Acceptance criteria**
 
-- [ ] On a narrow and wide viewport, verify the shell renders without overflow, has a readable document title and keyboard focus, and both proxy paths reach the backend. Run typecheck, lint, and build.
+- [ ] On a narrow and wide viewport, verify the shell renders without overflow, has a readable document title and keyboard focus, and both proxy paths reach the backend. Run type checking, lint, the formatting check, and the production build.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 

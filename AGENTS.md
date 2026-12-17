@@ -49,23 +49,7 @@ CYVA/
 └── .gitignore
 ```
 
-```text
-client/
-├── public/
-└── src/
-    ├── components/
-    ├── context/
-    ├── layouts/
-    ├── pages/
-    ├── api.ts
-    ├── types.ts
-    ├── variables.css
-    ├── index.css
-    ├── App.tsx
-    └── main.tsx
-```
-
-See the [backend architecture](docs/BACKEND_ARCHITECTURE.md) for the source tree, layer responsibilities, and import conventions.
+Follow the [frontend architecture](docs/FRONTEND_ARCHITECTURE.md) and [backend architecture](docs/BACKEND_ARCHITECTURE.md) guides for the approved source trees, layer responsibilities, and import conventions.
 
 ### Mandatory Architecture and Structure Compliance
 

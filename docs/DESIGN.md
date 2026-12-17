@@ -1284,36 +1284,13 @@ Do not introduce additional global contexts without a demonstrated requirement a
 
 ## 14. Project Structure and Coding Conventions
 
-Follow the approved structure inspired by the bootcamp repository.
-
-[B4F React/Node Bootcamp reference](https://github.com/b4f-cohort8-salamiyah/b4f-cohort8-salamiyah-react-node-bootcamp-2026)
+Follow the [approved frontend architecture guide](FRONTEND_ARCHITECTURE.md) for the directory tree, layer responsibilities, coding conventions, and inspected bootcamp reference.
 
 Use separate `client/` and `server/` applications.
 
 ### Intended frontend structure
 
-```text
-client/
-├── public/
-│   ├── images/
-│   └── fonts/
-└── src/
-    ├── components/
-    ├── context/
-    │   ├── AuthContext.tsx
-    │   └── CartContext.tsx
-    ├── layouts/
-    │   ├── StoreLayout.tsx
-    │   ├── AuthLayout.tsx
-    │   └── AdminLayout.tsx
-    ├── pages/
-    ├── api.ts
-    ├── types.ts
-    ├── variables.css
-    ├── index.css
-    ├── App.tsx
-    └── main.tsx
-```
+Use the [approved directory tree](FRONTEND_ARCHITECTURE.md#approved-directory-tree) when implementing the storefront, authentication, and administrator views.
 
 **Coding conventions**
 
@@ -1328,8 +1305,6 @@ client/
 - Vite development proxies for `/api` and `/uploads` on the same origin. Use relative API and image URLs. Express runs on port 3001 with Helmet. CORS middleware is outside this architecture.
 - Simple, readable code.
 - No unnecessary classes, dependency injection, repository patterns, or excessive abstraction.
-
-The tree describes the intended application structure.
 
 ## 15. Scope Boundaries
 
@@ -1393,10 +1368,10 @@ Open order details from the dashboard or customer directory. For a confirmed ord
 | Product deletion and edits | Both documents require version checks for administrator mutations and restrict deletion when carts or order items reference the product. |
 | Development workflow | The roadmap defines endpoint groups and milestones. Implement, document, and verify the backend first. Define API routes, payloads, validation, authorization, and error responses during backend implementation. The frontend consumes the real backend with Swagger/OpenAPI as the synchronized reference. |
 | Reference repository | The bootcamp reference supplies the client/server layout and development proxy pattern. CYVA uses its own approved stack and applies its Redux exclusion. |
+| Gemini verification | Live Gemini requests through CYVA passed as part of the backend checkpoint. Integrated frontend and end-to-end testing remain pending in I01. |
 
 ### Decisions deferred to subsequent tasks
 
 - Finalize Prisma and SQLite configuration and the exact canonical serialization used for the approved SHA-256 fingerprint.
 - During backend implementation, define the remaining response shapes for checkout price acknowledgement, updated totals, and product version conflicts.
-- Verify a live Gemini request through the backend before starting frontend implementation.
 - Use the actual CYVA logo, photography, contact details, and social links when supplied.

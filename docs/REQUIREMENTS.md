@@ -480,7 +480,7 @@ Use backend-first, code-first API development in this order.
 
 The [roadmap](ROADMAP.md) defines endpoint groups and implementation milestones. During backend implementation, define exact routes, request and response payloads, validation rules, authorization rules, and error responses. Document implemented endpoints in Swagger/OpenAPI and keep the documentation synchronized as code changes.
 
-B01 and F01 extend the existing Express and React scaffolds. Both remain pending until their acceptance criteria pass owner verification. Review existing dependencies and configuration before installing packages and preserve backend TypeScript 5.9.3.
+B01 extended the existing Express scaffold and is owner-confirmed. F01 remains pending and will extend the existing React scaffold under the [approved frontend architecture](FRONTEND_ARCHITECTURE.md). Review existing dependencies and configuration before installing packages and preserve backend TypeScript 5.9.3.
 
 Use the same-origin development architecture with Express on port 3001, Helmet, and Vite proxies for `/api` and `/uploads`. Use relative API and image URLs. CORS middleware is outside the approved architecture.
 
