@@ -24,7 +24,7 @@ Build the API code-first. Define exact routes, payloads, validation, authorizati
 | Area | Approved tools |
 |---|---|
 | Backend | Node.js LTS, Express.js, strict TypeScript, SQLite, Prisma ORM, Prisma Migrate, Zod, JWT, bcrypt, HttpOnly cookie authentication, Helmet, Express Rate Limit, Multer, Sharp, Gemini API, Swagger/OpenAPI, Vitest, Supertest, ESLint, Prettier |
-| Frontend | React, Vite, strict TypeScript, React Router, React Context API, Native Fetch API, CSS and CSS variables, Motion (Framer Motion), Lucide React, Recharts, React Hot Toast |
+| Frontend | React, Vite, strict TypeScript, React Router, React Context API, Native Fetch API, CSS and CSS variables, Motion (Framer Motion), Lucide React, Recharts, React Hot Toast, ESLint, Prettier |
 
 ## 5. Architectural Principles
 
@@ -43,9 +43,9 @@ Build the API code-first. Define exact routes, payloads, validation, authorizati
 | Development roadmap | Ready for owner review |
 | AGENTS.md | Present in the repository. |
 | Task 06 — README.md | Deferred to D01. Prepare the final README from the completed implementation. |
-| Backend, client, integration, and delivery | Pending |
+| Backend and client | Backend checkpoint accepted for frontend work. Frontend implemented and checked locally. Owner review, I01 and D01 remain pending. |
 
-**Planning readiness** Express and React are already scaffolded and tracked. B01 is owner-confirmed. F01 starts after backend verification. The README deferral does not block implementation.
+**Planning readiness** B01 is owner-confirmed. The frontend phase extended the existing React package after B17. The final README remains part of D01.
 
 ## 7. Backend Development Roadmap
 
@@ -828,13 +828,13 @@ Do not begin frontend implementation until backend verification has passed.
 
 ## 8. Frontend Development Roadmap
 
-F01 starts after B17 passes. Every route consumes the actual backend through native Fetch and the Vite proxy. Use loading, empty, error, and success states where applicable, and apply the approved keyboard, focus, labeling, reduced-motion, and responsive rules. F05 and F08 establish their UI in sequence. F09 and F10 complete and verify the cart-dependent connections once those components exist.
+F01 followed the accepted B17 checkpoint. Use Arabic and RTL throughout the client, Western digits, and Arabic formatting for new SYP. Keep the original CYVA branding and use licensed, local Noto Naskh Arabic and IBM Plex Sans Arabic fonts. Every route consumes the actual backend through native Fetch and the Vite proxy. Use loading, empty, error, and success states and apply keyboard, focus, labeling, reduced-motion, and responsive rules. F05 and F08 establish their UI in sequence. F09 and F10 complete the cart-dependent connections.
 
 ### Frontend phase 1 — Frontend foundation
 
 #### F01 — React, Vite, and TypeScript Scaffold Setup
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Start the storefront development package.
 
@@ -850,7 +850,7 @@ Design references. [§3 Frontend Technology Stack](DESIGN.md#3-frontend-technolo
 
 **Acceptance criteria**
 
-- [ ] On a narrow and wide viewport, verify the shell renders without overflow, has a readable document title and keyboard focus, and both proxy paths reach the backend. Run type checking, lint, the formatting check, and the production build.
+- [x] On a narrow and wide viewport, verify the shell renders without overflow, has a readable document title and keyboard focus, and both proxy paths reach the backend. Run type checking, lint, the formatting check, and the production build.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -858,7 +858,7 @@ Design references. [§3 Frontend Technology Stack](DESIGN.md#3-frontend-technolo
 
 #### F02 — Design System and Shared Components
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Share the approved visual language and predictable UI states.
 
@@ -874,7 +874,7 @@ Design references. [§2 Brand Identity and Design System](DESIGN.md#2-brand-iden
 
 **Acceptance criteria**
 
-- [ ] Check approved colors, radius and typography at mobile and desktop widths, visible focus, keyboard dismissal, contrast, and reduced motion.
+- [x] Check approved colors, radius and typography at mobile and desktop widths, visible focus, keyboard dismissal, contrast, and reduced motion.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -882,7 +882,7 @@ Design references. [§2 Brand Identity and Design System](DESIGN.md#2-brand-iden
 
 #### F03 — Routing and Layouts
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Organize navigation through the approved layouts.
 
@@ -898,7 +898,7 @@ Design references. [§4 Pages and Routing](DESIGN.md#4-pages-and-routing) · [§
 
 **Acceptance criteria**
 
-- [ ] Direct navigation and refresh preserve valid routes. Verify keyboard navigation, focus after route changes, narrow-screen layout, and no protected-content flash once F04 is connected.
+- [x] Direct navigation and refresh preserve valid routes. Verify keyboard navigation, focus after route changes, narrow-screen layout, and no protected-content flash once F04 is connected.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -908,7 +908,7 @@ Design references. [§4 Pages and Routing](DESIGN.md#4-pages-and-routing) · [§
 
 #### F04 — Authentication and AuthContext
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Connect customer identity and safe redirects to cookie authentication.
 
@@ -924,7 +924,7 @@ Design references. [§4 Pages and Routing](DESIGN.md#4-pages-and-routing) · [§
 
 **Acceptance criteria**
 
-- [ ] Register, reload while signed in, log out, and exercise invalid inputs, expiry, and safe return destinations. Verify form labels, error announcements, focus, mobile stacking, and pending buttons.
+- [x] Register, reload while signed in, log out, and exercise invalid inputs, expiry, and safe return destinations. Verify form labels, error announcements, focus, mobile stacking, and pending buttons.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -932,7 +932,7 @@ Design references. [§4 Pages and Routing](DESIGN.md#4-pages-and-routing) · [§
 
 #### F05 — Navbar, Footer, and Search
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Provide role-aware navigation and live catalog discovery.
 
@@ -948,7 +948,7 @@ Design references. [§5 Global Navigation and Layout](DESIGN.md#5-global-navigat
 
 **Acceptance criteria**
 
-- [ ] Keyboard users can open, dismiss, and navigate search. Verify mobile menu, real search results, role-specific links, and later badge integration.
+- [x] Keyboard users can open, dismiss, and navigate search. Verify mobile menu, real search results, role-specific links, and later badge integration.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -958,7 +958,7 @@ Design references. [§5 Global Navigation and Layout](DESIGN.md#5-global-navigat
 
 #### F06 — Home Page
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Present the approved CYVA storefront landing page.
 
@@ -974,7 +974,7 @@ Design references. [§6.1 Home Page](DESIGN.md#61-home-page).
 
 **Acceptance criteria**
 
-- [ ] Verify the home content matches seeded catalog state. Check narrow and wide layout, image text alternatives, keyboard links, and reduced motion.
+- [x] Verify the home content matches seeded catalog state. Check narrow and wide layout, image text alternatives, keyboard links, and reduced motion.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -982,7 +982,7 @@ Design references. [§6.1 Home Page](DESIGN.md#61-home-page).
 
 #### F07 — Shop Page
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Help customers browse and refine real catalog results.
 
@@ -998,7 +998,7 @@ Design references. [§6.2 Shop Page](DESIGN.md#62-shop-page).
 
 **Acceptance criteria**
 
-- [ ] Change and reload filters, verify back navigation and seeded result counts, and exercise keyboard controls, mobile filters, empty and error states.
+- [x] Change and reload filters, verify back navigation and seeded result counts, and exercise keyboard controls, mobile filters, empty and error states.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1006,7 +1006,7 @@ Design references. [§6.2 Shop Page](DESIGN.md#62-shop-page).
 
 #### F08 — Product Details
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Show real specifications, images, related items, and eligible purchasing controls.
 
@@ -1022,7 +1022,7 @@ Design references. [§6.3 Product Details Page](DESIGN.md#63-product-details-pag
 
 **Acceptance criteria**
 
-- [ ] Verify details and related products from the backend, keyboard gallery operation, mobile layout, inactive-product fallback, and cart actions after F09/F10.
+- [x] Verify details and related products from the backend, keyboard gallery operation, mobile layout, inactive-product fallback, and cart actions after F09/F10.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1032,7 +1032,7 @@ Design references. [§6.3 Product Details Page](DESIGN.md#63-product-details-pag
 
 #### F09 — Shopping Cart and CartContext
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Provide consistent customer cart state across the drawer and page.
 
@@ -1048,7 +1048,7 @@ Design references. [§6.5 Cart Drawer and Cart Page](DESIGN.md#65-cart-drawer-an
 
 **Acceptance criteria**
 
-- [ ] Add, update, clear, and reload with a test customer. Verify stock issues remain visible, totals agree with the server, updates are keyboard-accessible, and layout fits small screens.
+- [x] Add, update, clear, and reload with a test customer. Verify stock issues remain visible, totals agree with the server, updates are keyboard-accessible, and layout fits small screens.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1056,7 +1056,7 @@ Design references. [§6.5 Cart Drawer and Cart Page](DESIGN.md#65-cart-drawer-an
 
 #### F10 — Checkout and Order Confirmation
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Place a reviewed simulated order and support safe recovery.
 
@@ -1072,7 +1072,7 @@ Design references. [§6.6 Checkout Page](DESIGN.md#66-checkout-page) · [§16 Us
 
 **Acceptance criteria**
 
-- [ ] Verify normal and uncertain checkout, exact-once stock changes, no token storage, user isolation, keyboard review and submission, and mobile layout. Another Pay Now action follows repricing.
+- [x] Verify normal and uncertain checkout, exact-once stock changes, no token storage, user isolation, keyboard review and submission, and mobile layout. Another Pay Now action follows repricing.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1080,7 +1080,7 @@ Design references. [§6.6 Checkout Page](DESIGN.md#66-checkout-page) · [§16 Us
 
 #### F11 — Customer Orders
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Show an owner’s order history and snapshots.
 
@@ -1096,7 +1096,7 @@ Design references. [§6.7 Customer Orders](DESIGN.md#67-customer-orders).
 
 **Acceptance criteria**
 
-- [ ] Verify seeded history, private and missing orders, keyboard filters, responsive amounts and statuses, and historical image fallback.
+- [x] Verify seeded history, private and missing orders, keyboard filters, responsive amounts and statuses, and historical image fallback.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1106,7 +1106,7 @@ Design references. [§6.7 Customer Orders](DESIGN.md#67-customer-orders).
 
 #### F12 — Admin Layout and Login
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Provide the dedicated administrator entry and shell.
 
@@ -1122,7 +1122,7 @@ Design references. [§7.1 Admin Layout](DESIGN.md#71-admin-layout) · [§7.2 Adm
 
 **Acceptance criteria**
 
-- [ ] A customer cannot enter admin pages. An administrator can log in and log out with correct focus, labels, error announcements, and mobile navigation.
+- [x] A customer cannot enter admin pages. An administrator can log in and log out with correct focus, labels, error announcements, and mobile navigation.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1130,7 +1130,7 @@ Design references. [§7.1 Admin Layout](DESIGN.md#71-admin-layout) · [§7.2 Adm
 
 #### F13 — Admin Dashboard
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Show real store performance in the overview tab.
 
@@ -1146,7 +1146,7 @@ Design references. [§7.3 Dashboard and Analytics](DESIGN.md#73-dashboard-and-an
 
 **Acceptance criteria**
 
-- [ ] Compare displayed totals and zero buckets to API values. Verify keyboard period changes, text equivalents, and chart sizing on small screens.
+- [x] Compare displayed totals and zero buckets to API values. Verify keyboard period changes, text equivalents, and chart sizing on small screens.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1154,7 +1154,7 @@ Design references. [§7.3 Dashboard and Analytics](DESIGN.md#73-dashboard-and-an
 
 #### F14 — Admin Orders
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Let administrators inspect orders and apply valid transitions.
 
@@ -1170,7 +1170,7 @@ Design references. [§7.4 Orders Management](DESIGN.md#74-orders-management).
 
 **Acceptance criteria**
 
-- [ ] Complete and cancel separate orders using keyboard and touch. Confirm stale transitions show feedback, totals refresh, and table/card layouts remain readable.
+- [x] Complete and cancel separate orders using keyboard and touch. Confirm stale transitions show feedback, totals refresh, and table/card layouts remain readable.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1178,7 +1178,7 @@ Design references. [§7.4 Orders Management](DESIGN.md#74-orders-management).
 
 #### F15 — Admin Customers
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Present customer information with read-only access.
 
@@ -1194,7 +1194,7 @@ Design references. [§7.5 Customers Management](DESIGN.md#75-customers-managemen
 
 **Acceptance criteria**
 
-- [ ] Compare figures and recent orders with API responses. Verify empty search, keyboard navigation, mobile cards, and navigation to scoped orders.
+- [x] Compare figures and recent orders with API responses. Verify empty search, keyboard navigation, mobile cards, and navigation to scoped orders.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1202,7 +1202,7 @@ Design references. [§7.5 Customers Management](DESIGN.md#75-customers-managemen
 
 #### F16 — Admin Products
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Connect inventory management and version conflicts to the backend.
 
@@ -1218,7 +1218,7 @@ Design references. [§7.6 Inventory and Products Management](DESIGN.md#76-invent
 
 **Acceptance criteria**
 
-- [ ] Exercise SKU creation, processing, stale writes, and protected deletion. Verify keyboard forms and image reordering, focus restoration, and mobile layouts.
+- [x] Exercise SKU creation, processing, stale writes, and protected deletion. Verify keyboard forms and image reordering, focus restoration, and mobile layouts.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1226,7 +1226,7 @@ Design references. [§7.6 Inventory and Products Management](DESIGN.md#76-invent
 
 #### F17 — Admin Categories
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Connect category editing and optional imagery.
 
@@ -1242,7 +1242,7 @@ Design references. [§7.7 Categories Management](DESIGN.md#77-categories-managem
 
 **Acceptance criteria**
 
-- [ ] Verify slug stability, duplicate-name feedback, referenced deletion rejection, and allowed deletion. Check keyboard modal handling and mobile cards.
+- [x] Verify slug stability, duplicate-name feedback, referenced deletion rejection, and allowed deletion. Check keyboard modal handling and mobile cards.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1252,7 +1252,7 @@ Design references. [§7.7 Categories Management](DESIGN.md#77-categories-managem
 
 #### F18 — AI Assistant Widget
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Provide the authenticated CYVA Style Concierge.
 
@@ -1268,7 +1268,7 @@ Design references. [§8 AI Chat Widget — CYVA Style Concierge](DESIGN.md#8-ai-
 
 **Acceptance criteria**
 
-- [ ] Verify customer visibility, guest/admin exclusion, checkout behavior, bilingual responses, keyboard and mobile focus, and provider failure recovery.
+- [x] Verify customer visibility, guest/admin exclusion, checkout behavior, bilingual responses, keyboard and mobile focus, and provider failure recovery.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1276,7 +1276,7 @@ Design references. [§8 AI Chat Widget — CYVA Style Concierge](DESIGN.md#8-ai-
 
 #### F19 — Frontend Verification
 
-**Status** Pending
+**Status** Implemented — awaiting owner verification
 
 **Objective** Confirm the complete client is ready for full-stack verification.
 
@@ -1292,7 +1292,7 @@ Design references. [§4 Pages and Routing](DESIGN.md#4-pages-and-routing) · [§
 
 **Acceptance criteria**
 
-- [ ] Run configured typecheck, lint, and production build. Walk the real app on narrow and wide layouts and record passing route and state checks.
+- [x] Run configured typecheck, lint, and production build. Walk the real app on narrow and wide layouts and record passing route and state checks.
 
 **Local verification** Start the verified server and Vite client, then exercise the acceptance checks in the browser with seeded local data and inspect real proxy requests. Record the result.
 
@@ -1387,22 +1387,42 @@ B01 and B02 retain their owner-confirmed statuses. The backend implementation an
 - **Automated checkpoint verification** All 43 backend tests passed on disposable SQLite. Schema validation, disposable migration and constraint checks, TypeScript, ESLint, formatting, production build, compiled startup, health, Swagger, and Git diff checks passed.
 - **Live provider verification** Three earlier English and Arabic occasion cases passed through CYVA. Two post-refactor cases passed through the compiled app using the configured Gemini provider and disposable catalog data. They covered a formal recommendation and an Arabic written budget update.
 - **Final architecture review for the checkpoint** Confirmed route and controller separation, middleware and schema organization, no static import cycles in source modules, unchanged route registrations, and an identical serialized OpenAPI definition. [Backend architecture](BACKEND_ARCHITECTURE.md)
-- **Pending** Frontend implementation, integrated frontend and end-to-end testing, and final acceptance.
+### Frontend checkpoint — 17 December 2026
+
+**Implemented — awaiting owner verification.** F01–F18 cover the Arabic RTL client. F19 records local verification. Checked frontend criteria describe observed checks on the sampled configurations. They do not signify owner sign-off or completion of I01.
+
+| Scope | Observed result |
+|---|---|
+| F01–F03 | Extended the client with strict app and tooling TypeScript, Prettier, both Vite proxies, three layouts, role guards and lazy admin pages. Edge loaded the Arabic title, local fonts, supplied branding and RTL layout. Checked keyboard focus, Escape, reduced motion and responsive controls. |
+| F04–F06 | Exercised registration, invalid input, customer and administrator login, reload, logout, expiry, safe return without auto-purchasing, menu and live search. The demo home showed four categories and six featured products. The desktop auth image was absent from mobile requests. |
+| F07–F09 | The disposable catalog had 22 public products, including eight watches. Checked filter URLs, pagination and Back, empty/error states, gallery, sold-out and inactive products, quantity changes, drawer, reload, emptying the cart and stock warnings. |
+| F10 | A price change caused HTTP 409 without a new order. The updated summary required acknowledgement and a new payment action. Dropped a successful response after the server committed, reloaded and retried the same request. HTTP 200 returned the existing order with exactly one order and one unit deducted. Switching accounts before submission prevented the purchase. Stock conflicts preserved the cart. |
+| F11–F12 | Checked confirmation, history, status filter, private and missing orders, snapshot image fallback, customer/admin separation, mobile admin navigation, and admin sign-out. |
+| F13–F15 | Compared dashboard totals and revenue buckets against the API, changed chart periods, completed and cancelled separate orders, and checked a competing status change. Verified stale feedback, customer totals, recent orders, empty search and scoped order navigation. |
+| F16–F17 | Exercised product creation with generated SKU, image previews, reordering and uploads, full edit, quick stock and discount, stale version rejection, protected and allowed deletion. A direct multipart proxy request accepted five images. Checked category creation, rename with stable slug, duplicate rejection, deletion guards, empty-category deletion and dialog focus. |
+| F18 | Limited live Gemini requests through the widget produced an Arabic two-product combination with a total and an English text response without cards. Checked a product link, reset, minimization, checkout hiding, conversation retention, and the Arabic retry state with the provider deliberately unavailable. Shopping continued after that HTTP 503. With the provider restored, retrying a separate English watch-and-necklace request returned two cards totaling 24,750 SYP under the 50,000 SYP cap. The widget retained one copy of the user turn and cleared the chat on reload. |
+| F19 | Client dependency listing, strict typecheck, ESLint, Prettier check, production build and Git whitespace checks passed. All 43 backend tests passed with isolated SQLite and uploads. Review of 49 TypeScript modules found no unreachable, unresolved or cyclic imports. Fetch is confined to `api.ts` and only AuthContext and CartContext own shared business state. |
+
+**Browser coverage.** Headless Microsoft Edge used the real Express app on port 3001, disposable SQLite demo seeds, isolated uploads and the Vite development server. Port 5173 was occupied, so the test server and backend `APP_ORIGIN` used `http://localhost:5187`. The repository default remains 5173. Health and WebP requests returned HTTP 200 through their respective proxies. Sampled widths were 360, 390, 820, 1024, 1152, 1280, 1440 and 1536 CSS pixels. No unintended horizontal overflow or broken images were observed on the sampled screens. Corrected the textarea validation error and reran the affected editor. Expected guest and negative-case HTTP responses were distinct from application failures.
+
+**Remaining verification.** I01 retains the clean-checkout run, comprehensive end-to-end coverage, further provider scenarios, remaining fixes and owner acceptance. Edge emulation does not cover physical devices, other browser engines, or a full assistive technology audit. The initial English follow-up was text-only. Check wider conversational intent changes in I01. The local browser exercises used temporary tooling and added no browser testing dependency.
+
+### Remaining work
 
 | Stage | Pending tasks |
 |---|---|
 | Backend | Checkpoint complete. Final acceptance follows I01. |
-| Frontend | F01 → F02 → F03 → F04 → F05 → F06 → F07 → F08 → F09 → F10 → F11 → F12 → F13 → F14 → F15 → F16 → F17 → F18 → F19 |
+| Frontend | F01–F19 implemented and checked locally. Owner verification pending. |
 | Integration | I01 |
 | Delivery | D01 |
 
-Frontend implementation remains a separate phase. F01–F19 remain pending.
+Next phase is I01. The project remains open for final acceptance and delivery.
 
 ## 15. Risks and Implementation Considerations
 
 | Area | Decision or verification needed |
 |---|---|
-| API decisions | Backend implementation defines remaining endpoint routes and payload shapes. The administrator login route and checkout SHA-256 algorithm are approved. |
+| API decisions | Keep the typed client synchronized with the implemented Express routes and OpenAPI. Preserve the existing checkout fingerprint and cookie-based authentication. |
 | Database wording | The brief groups primary and foreign keys under auto-incrementing IDs. The ERD assigns auto-increment to primary keys and uses integer references for foreign keys. The roadmap follows the ERD without altering its fields. |
 | Prisma and SQLite | Select a compatible Prisma version and SQLite adapter at B02. Verify foreign keys, custom constraints, WAL, busy timeout and supported contention handling in B03 and B17. |
 | Canonicalization | B11 defines deterministic serialization for the approved SHA-256 fingerprint, including product order and representation of optional discounted prices. |

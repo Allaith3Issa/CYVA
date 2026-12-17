@@ -1,0 +1,67 @@
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  src: url('/fonts/noto-naskh-arabic.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/fonts/ibm-plex-sans-arabic-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/fonts/ibm-plex-sans-arabic-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/fonts/ibm-plex-sans-arabic-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('/fonts/ibm-plex-sans-arabic-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --midnight: #081e17;
+  --forest: #153b2d;
+  --gold: #c5a572;
+  --champagne: #e8d8b8;
+  --ivory: #f7f4ed;
+  --ink: #101512;
+  --success: #2e7d52;
+  --warning: #b7791f;
+  --error: #a14343;
+  --muted: #77776f;
+  --paper: #fffefa;
+  --line: #deded2;
+  --secondary: #60635c;
+  --shadow: 0 12px 40px #081e1712;
+  --body: 'IBM Plex Sans Arabic', Arial, sans-serif;
+  --display: 'Noto Naskh Arabic', Georgia, serif;
+  --sm: 8px;
+  --md: 12px;
+  --card: 20px;
+  --panel: 24px;
+  --large: 32px;
+  --pill: 999px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --gap: clamp(var(--s3), 2vw, var(--s6));
+  --gutter: clamp(16px, 5vw, 88px);
+  --block: clamp(var(--s7), 7vw, var(--s9));
+  --width: 1440px;
+}

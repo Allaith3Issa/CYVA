@@ -24,7 +24,7 @@
 
 CYVA is a luxury watches and accessories storefront based on a real store and built as a university semester project. Keep the implementation simple, readable, maintainable, and easy for the student to explain. The development window is at most seven days, including testing and documentation.
 
-Run the storefront and admin panel locally. The store works offline apart from the Gemini-powered assistant. Display and store prices in new Syrian pounds (SYP) using integer amounts. The project denomination equates 1,000 old SYP to 10 new SYP. Use an English, left-to-right interface with automatic direction for Arabic and English chat messages.
+Run the storefront and admin panel locally. The store works offline apart from the Gemini-powered assistant. Display integer prices in new Syrian pounds (SYP) using Arabic formatting and Western digits. The project denomination equates 1,000 old SYP to 10 new SYP. Use Arabic and RTL throughout the storefront and administrator interface, with automatic direction for bilingual chat and LTR isolation for email addresses, SKUs, and technical identifiers.
 
 The role, pricing, visibility, checkout, and order rules in [CYVA Requirements](REQUIREMENTS.md) apply throughout this design. Public browsing is available to guests, customers, and administrators. Restrict cart, checkout, personal orders, and the assistant to authenticated customers on the backend. Apply order ownership checks to order details and confirmation. Restrict the administrative area to administrators and allow only ADMIN accounts to authenticate through the admin login.
 
@@ -73,11 +73,11 @@ Use darker gold variants where necessary to maintain readable contrast on light 
 
 ### Typography
 
-- Playfair Display for editorial headings, hero titles, section titles, and product names.
-- Inter for body text, buttons, inputs, prices, statistics, and administrative interfaces.
+- Noto Naskh Arabic for editorial headings, hero titles, section titles, and product names.
+- IBM Plex Sans Arabic for body text, buttons, inputs, prices, statistics, and administrative interfaces.
 - Store fonts locally using WOFF2 files.
 - Do not depend on external font services at runtime.
-- The storefront interface is English and LTR.
+- The entire site interface is Arabic and RTL. Keep the CYVA logo unchanged and preserve merchant-provided text.
 - AI conversation messages support Arabic and English with automatic text direction.
 
 ### Design Tokens
@@ -277,7 +277,7 @@ The home page uses this section order.
 
 - Near full-viewport cinematic still image.
 - No background video.
-- Main headline: “Beyond Time. Beyond Ordinary.”
+- Arabic headline “تفاصيل تليق بأسلوبك.”
 - Explore Collection button navigates to `/shop`.
 - Discover More scrolls to the collections section.
 
@@ -1368,10 +1368,9 @@ Open order details from the dashboard or customer directory. For a confirmed ord
 | Product deletion and edits | Both documents require version checks for administrator mutations and restrict deletion when carts or order items reference the product. |
 | Development workflow | The roadmap defines endpoint groups and milestones. Implement, document, and verify the backend first. Define API routes, payloads, validation, authorization, and error responses during backend implementation. The frontend consumes the real backend with Swagger/OpenAPI as the synchronized reference. |
 | Reference repository | The bootcamp reference supplies the client/server layout and development proxy pattern. CYVA uses its own approved stack and applies its Redux exclusion. |
-| Gemini verification | Live Gemini requests through CYVA passed as part of the backend checkpoint. Integrated frontend and end-to-end testing remain pending in I01. |
+| Gemini verification | The backend checkpoint and a limited frontend smoke test used live Gemini. See the roadmap for the observed results. Comprehensive acceptance remains in I01. |
 
 ### Decisions deferred to subsequent tasks
 
-- Finalize Prisma and SQLite configuration and the exact canonical serialization used for the approved SHA-256 fingerprint.
-- During backend implementation, define the remaining response shapes for checkout price acknowledgement, updated totals, and product version conflicts.
-- Use the actual CYVA logo, photography, contact details, and social links when supplied.
+- The storefront uses the supplied CYVA logo and editorial photography. Add contact details and social links only when the owner supplies them.
+- Use the existing Express responses and server-side checkout fingerprint. The client submits the reviewed prices and quantities. A conflict triggers a fresh cart read and explicit review. Final integrated verification remains in I01.

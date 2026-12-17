@@ -15,9 +15,9 @@ Both independent npm packages were scaffolded by the owner and are present in Gi
 | Package | Observed baseline | Pending work |
 |---|---|---|
 | Server | Express 5.3.0, TypeScript 5.9.3, tsx 4.23.15, ESLint 10.17.0, typescript-eslint 8.75.0, Prettier 3.10.2, and eslint-config-prettier 10.2.0. Strict TypeScript is enabled. | The backend checkpoint is complete. Final acceptance follows integrated frontend and end-to-end testing. |
-| Client | React and React DOM 19.3.1, Vite 8.4.2, TypeScript 6.0.3, ESLint 10.17.0, and typescript-eslint 8.75.0. Vite and ESLint configs and development, build, lint, and preview scripts already exist. | F01 extends the scaffold after B17. Review strict TypeScript for the app and tooling, lint and build configuration, and the missing Vite proxies. |
+| Client | React and React DOM 19.3.1, Vite 8.4.2, TypeScript 6.0.3, ESLint 10.17.0, and typescript-eslint 8.75.0. Vite and ESLint configs and development, build, lint, and preview scripts already exist. | F01–F19 are implemented for owner review. Keep strict TypeScript, Prettier, standalone checks and both Vite proxies. See the roadmap for verification coverage. |
 
-Extend the existing client package when F01 starts after backend verification. Task 06 README work is deferred to D01. At D01, document the completed implementation.
+Preserve the existing packages. I01 covers integrated testing and remaining fixes. D01 completes the final README and delivery material.
 
 ## Workflow for each task
 
@@ -71,7 +71,7 @@ Follow the [frontend architecture](docs/FRONTEND_ARCHITECTURE.md) and [backend a
 16. Continue authorized implementation and non-destructive verification without unnecessary intermediate approvals.
 17. Leave commits, pushes, deployments, destructive database operations, and unapproved architecture changes under owner control.
 
-Prefer clear names, explicit behavior, focused modules, simple functions, async/await, predictable errors, and practical security. Avoid premature optimization, speculative abstractions, excessive configuration, repository layers, dependency injection frameworks, and generic base controllers or services. Comment important business rules, security decisions, and non-obvious choices. Use English for identifiers, comments, technical documentation, and interface text, with the approved bilingual assistant responses as the exception.
+Prefer clear names, explicit behavior, focused modules, simple functions, async/await, predictable errors, and practical security. Avoid premature optimization, speculative abstractions, excessive configuration, repository layers, dependency injection frameworks, and generic base controllers or services. Comment important business rules, security decisions, and non-obvious choices. Use English for identifiers, comments, and technical documentation. Use Arabic for the storefront and admin interface. The assistant supports Arabic and English.
 
 Use the reference repository for structure, organization, simplicity, and naming. Follow CYVA’s approved TypeScript, Prisma, persistence, authentication, and security decisions. Keep the reference’s business logic, dependencies, in-memory persistence, and JavaScript-specific implementation outside CYVA. If the reference is unavailable, use this file and the approved CYVA docs. [B4F React/Node Bootcamp reference](https://github.com/b4f-cohort8-salamiyah/b4f-cohort8-salamiyah-react-node-bootcamp-2026).
 
@@ -106,7 +106,7 @@ Use the reference repository for structure, organization, simplicity, and naming
 
 - Use React, Vite, strict TypeScript, React Router, ordinary CSS and CSS variables. Use AuthContext and CartContext as the only global contexts unless the owner approves a change. Use component state for forms, dialogs, and page data and URL search parameters for approved filters, sorting, pagination, and admin tabs.
 - Centralize native Fetch calls in `api.ts` with simple typed functions. Proxy `/api` and `/uploads` through Vite. Use relative URLs and real backend responses. Handle loading, empty, error, and success states consistently. Follow the approved checkout recovery flow and keep authentication tokens out of client storage.
-- Follow the approved Soft Cinematic Luxury design, including the CSS palette, Playfair Display and Inter, spacing and radius tokens, rounded components, cinematic product imagery, responsive layouts, and subtle animation. Use Motion for animation, Lucide React for icons, Recharts for dashboards, and React Hot Toast for notifications.
+- Follow the approved Soft Cinematic Luxury design in Arabic and RTL. Use local Noto Naskh Arabic for headings and IBM Plex Sans Arabic for interface text, Western digits, and new SYP. Preserve the CSS palette, approved tokens, assets, responsive layouts, and subtle animations. Use Motion, Lucide React, Recharts, and React Hot Toast.
 - Apply semantic HTML, keyboard access, visible focus, and reduced-motion behavior. Preserve the approved design across breakpoints. Keep Redux, Zustand, Axios, Tailwind CSS, Bootstrap, additional UI frameworks, and new design systems outside scope.
 
 ## Images and AI

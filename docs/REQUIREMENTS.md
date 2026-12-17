@@ -10,8 +10,8 @@
 - Prioritize simplicity, readability, maintainability, and ease of learning.
 - The student must be able to understand, explain, and modify the project.
 - Local development and execution only. No deployment.
-- Website language: English.
-- Layout direction: LTR.
+- Website language: Arabic across the storefront, customer account, and admin panel.
+- Layout direction: RTL with Western digits and Arabic formatting for new SYP. Preserve the CYVA brand and logo and keep identifiers, contracts, and merchant data unchanged. The assistant remains bilingual.
 - Currency: New Syrian Pound (SYP).
 - Currency denomination: 1,000 old SYP equals 10 new SYP.
 - Store all prices directly in the new currency.
@@ -24,8 +24,9 @@
 - React.
 - Vite.
 - TypeScript with strict mode.
-- CSS.
+- Ordinary CSS with centralized tokens and local Noto Naskh Arabic and IBM Plex Sans Arabic WOFF2 fonts.
 - React Router.
+- Native Fetch with same-origin cookies and Vite proxies for `/api` and `/uploads`.
 - React Context API.
 - React Hooks.
 - react-hot-toast.
@@ -400,7 +401,7 @@ Do not use Redux or Zustand.
 ### User experience
 
 - Responsive desktop, tablet, and mobile layouts.
-- English interface.
+- Arabic interface text, validation, feedback, and notifications. Use Arabic display labels for the four standard categories without modifying stored names or slugs.
 - Consistent CYVA visual identity.
 - Loading states.
 - Empty states.
@@ -480,7 +481,7 @@ Use backend-first, code-first API development in this order.
 
 The [roadmap](ROADMAP.md) defines endpoint groups and implementation milestones. During backend implementation, define exact routes, request and response payloads, validation rules, authorization rules, and error responses. Document implemented endpoints in Swagger/OpenAPI and keep the documentation synchronized as code changes.
 
-B01 extended the existing Express scaffold and is owner-confirmed. F01 remains pending and will extend the existing React scaffold under the [approved frontend architecture](FRONTEND_ARCHITECTURE.md). Review existing dependencies and configuration before installing packages and preserve backend TypeScript 5.9.3.
+B01 extended the existing Express scaffold and is owner-confirmed. F01 extended the existing React scaffold under the [approved frontend architecture](FRONTEND_ARCHITECTURE.md). Review existing dependencies and configuration before installing packages and preserve backend TypeScript 5.9.3.
 
 Use the same-origin development architecture with Express on port 3001, Helmet, and Vite proxies for `/api` and `/uploads`. Use relative API and image URLs. CORS middleware is outside the approved architecture.
 

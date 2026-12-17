@@ -49,7 +49,7 @@ CYVA adds separate storefront, authentication, and administrator layouts. It use
 | `src/api.ts`, `src/types.ts` | Centralize native Fetch calls and shared client request and response types. |
 | `src/variables.css`, `src/index.css` | Define shared design tokens, then apply fonts, base styles, and global accessibility conventions. |
 
-`AuthContext` and `CartContext` are the only application-wide business state contexts. The cart provider consumes the authenticated session, and customer cart requests wait for session bootstrap. The database remains authoritative for the cart, inventory, and prices. Keep search, filters, sorting, pagination, and admin tabs in URL search parameters. Keep forms, dialogs, drawers, galleries, page data, and assistant conversations local to the relevant page, component, or layout. Use React Hot Toast for notifications.
+`AuthContext` and `CartContext` are the only application-wide business state contexts. The cart provider consumes the authenticated session, and customer cart requests wait for session bootstrap. The database remains authoritative for the cart, inventory, and prices. Keep search, filters, sorting, pagination, and admin tabs in URL search parameters. Keep forms, dialogs, drawers, galleries, page data, and assistant conversations local to the relevant page, component, or layout. `SessionProviders` composes the two context modules and resets account-specific UI when the authenticated identity changes. StoreLayout shares categories and actions with its routes and keeps the assistant mounted during checkout. The admin pages load on demand. Use React Hot Toast for notifications.
 
 ## File, import, and CSS conventions
 
@@ -68,13 +68,15 @@ Use plain CSS, shared CSS variables, and kebab-case class names. Put palette, sp
 
 ## Local assets and approved dependencies
 
-Keep supplied static artwork, including CYVA brand and editorial images, in `public/images/`. Keep Playfair Display and Inter as local WOFF2 files in `public/fonts/` and load them through CSS. Use relative image URLs returned by the backend for uploaded product, category, and historical order images. Runtime uploads belong to the backend. The storefront uses English and left-to-right layout, with automatic text direction for Arabic and English assistant messages.
+Keep approved CYVA brand, editorial, and category images in `public/images/` and preserve the original logo. Individual product cards and order snapshots use image URLs returned by the backend, with a branded fallback when an image is unavailable. Runtime uploads belong to the backend. Keep [Noto Naskh Arabic](https://github.com/google/fonts/tree/main/ofl/notonaskharabic) and [IBM Plex Sans Arabic](https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic) as local WOFF2 files in `public/fonts/` with their SIL Open Font Licenses. The client uses Noto weights 400–700 and IBM Plex weights 400, 500, 600 and 700. Desktop authentication photography loads only from 768px upwards.
+
+Set the document to `lang="ar"` and `dir="rtl"`. Use Arabic for all storefront and admin interface text, including known API errors. Display Western digits and Arabic-formatted new SYP values. Preserve backend enums, slugs, numeric IDs, and merchant-provided content. The four standard categories have Arabic display labels. Use CSS logical properties and isolate LTR identifiers. Preserve automatic direction in bilingual assistant messages.
 
 The existing baseline uses React, React DOM, Vite, TypeScript, and ESLint. Use React Router for navigation, Motion (Framer Motion) for approved animations, Lucide React for icons, Recharts for administrative analytics, and React Hot Toast for notifications. Native Fetch, Context API, and standard CSS require no extra runtime packages. Use Prettier for formatting. Install approved dependencies at the milestone that needs them, after checking the manifest and lockfile. Redux, Zustand, Axios, Tailwind CSS, Bootstrap, and additional architectural layers remain outside scope.
 
 ## Implementation and verification requirements
 
-Record and verify these items during the frontend milestones. F01 remains pending.
+The [frontend checkpoint](ROADMAP.md#14-implementation-progress-tracker) records implemented work, measured results, and remaining acceptance checks. Keep the following guarantees when extending the client.
 
 - Set `strict: true` explicitly in both the application and tooling TypeScript configurations.
 - Add frontend Prettier configuration and standalone verification commands for type checking, linting, formatting checks, and production builds. Keep each check independently runnable.
